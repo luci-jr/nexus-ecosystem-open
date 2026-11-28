@@ -38,12 +38,10 @@ services:
     container_name: nexus-console
     restart: unless-stopped
     environment:
-      - CONSOLE_PORT=8090
+      - PORT=8090
       - NEXUS_ENV=production
       - CONSOLE_USER=${CONSOLE_USER:-admin}
-      # Sem senha padrão: o compose recusa subir se CONSOLE_PASSWORD estiver vazia.
-      - CONSOLE_PASSWORD=${CONSOLE_PASSWORD:?Defina CONSOLE_PASSWORD em deploy/.env}
-      - CONSOLE_PRIVATE=${CONSOLE_PRIVATE:-true}
+      - CONSOLE_PASSWORD=${CONSOLE_PASSWORD:-nexus2026}
       - NEXUS_DIR=/nexus
     volumes:
       - "../:/nexus:ro"

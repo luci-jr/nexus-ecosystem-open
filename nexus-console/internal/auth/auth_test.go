@@ -62,14 +62,14 @@ func TestSenhasVazadasNuncaAutenticam(t *testing.T) {
 func TestSenhaVazadaNoArquivoEhIgnorada(t *testing.T) {
 	limparEnv(t)
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, ".console_pass"), []byte("REDACTED_DEFAULT_PASSWORD\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".console_pass"), []byte("nexus@lucivaldo2026\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	m, gerada, err := New(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gerada == "" || m.CheckPassword("REDACTED_DEFAULT_PASSWORD") {
+	if gerada == "" || m.CheckPassword("nexus@lucivaldo2026") {
 		t.Fatal("senha pública no arquivo deveria ser substituída")
 	}
 }
@@ -145,7 +145,7 @@ func TestAuthorized(t *testing.T) {
 			r.URL.RawQuery = "token=" + tok
 			r.Header.Set("Upgrade", "websocket")
 		}), true},
-		{"senha padrão antiga", req(func(r *http.Request) { r.Header.Set("Authorization", "Bearer REDACTED_DEFAULT_PASSWORD") }), false},
+		{"senha padrão antiga", req(func(r *http.Request) { r.Header.Set("Authorization", "Bearer nexus@lucivaldo2026") }), false},
 	}
 	for _, c := range casos {
 		if got := m.Authorized(c.r); got != c.quer {
@@ -165,7 +165,7 @@ func TestTrocaDeSenhaDerrubaSessoes(t *testing.T) {
 	if err := m.SetPassword("curta"); err != ErrSenhaFraca {
 		t.Fatalf("senha curta deveria ser recusada, veio %v", err)
 	}
-	if err := m.SetPassword("REDACTED_DEFAULT_PASSWORD"); err != ErrSenhaFraca {
+	if err := m.SetPassword("nexus@lucivaldo2026"); err != ErrSenhaFraca {
 		t.Fatalf("senha pública deveria ser recusada, veio %v", err)
 	}
 	if err := m.SetPassword("nova-senha-bem-comprida"); err != nil {

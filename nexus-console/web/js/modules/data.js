@@ -45,6 +45,11 @@
         renderTelemetryTab();
         renderMapHUD(data);
         renderMCPTools();
+
+        // Atualização contínua do status físico do WhatsApp
+        if (typeof loadWhatsAppTab === 'function') {
+          loadWhatsAppTab();
+        }
       } catch (e) {
         console.error('Status fetch error:', e);
       }
@@ -631,7 +636,7 @@
         backlog: 'Backlog 📌',
         todo: 'A Fazer 📋',
         in_progress: 'Em Andamento 🚀',
-        homologacao: 'Homologação & QA 🔬',
+        homologacao: 'Homologação 🔬',
         done: 'Concluídas ✅',
         archived: 'Arquivado & Descontinuado 🗄️'
       };
@@ -1317,6 +1322,7 @@
       }
       if (secSelect) {
         secSelect.value = curSec;
+        secSelect.className = 'text-xs font-bold pl-3 pr-8 py-1.5 rounded-xl border transition-all cursor-pointer appearance-none shadow-xs focus:outline-none focus:ring-2 focus:ring-[#ff914d]/50 ' + secInfo.cls;
       }
       if (respEl) {
         respEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${data.responsible || 'Squad Nexus'}`;
@@ -1664,7 +1670,10 @@
           body: JSON.stringify({ id: currentDetailTaskId, section: newSec })
         });
         if (!res.ok) throw new Error('Falha ao mover tarefa');
-        if (currentDetailData) currentDetailData.section = newSec;
+        if (currentDetailData) {
+          currentDetailData.section = newSec;
+          renderCardDetailModal(currentDetailData);
+        }
         await fetchTasks();
         showToast(`Tarefa movida para nova fase! 📋`);
       } catch (err) {

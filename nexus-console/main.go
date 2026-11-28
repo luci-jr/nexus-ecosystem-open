@@ -20,7 +20,7 @@ import (
 	"github.com/luci-jr/nexus-console/internal/terminal"
 )
 
-var ConsoleVersion = "2.2.33"
+var ConsoleVersion = "2.2.36"
 
 //go:embed web/*
 var webFS embed.FS
@@ -948,6 +948,53 @@ func main() {
 			"os_info":        osInfo,
 		}, http.StatusOK)
 	})
+
+	// 📸 Módulo Terminal: Upload de Imagem/Mídia via Câmera ou Galeria Mobile (para passar fotos ao Claude / Lucy / bash)
+	mux.HandleFunc("POST /api/terminal/upload-media", requireAuth(func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseMultipartForm(50 << 20); err != nil {
+			jsonResponse(w, map[string]string{"error": "Arquivo excede o limite permitido (50MB)"}, http.StatusBadRequest)
+			return
+		}
+		file, header, err := r.FormFile("media")
+		if err != nil {
+			jsonResponse(w, map[string]string{"error": "Nenhum arquivo enviado"}, http.StatusBadRequest)
+			return
+		}
+		defer file.Close()
+
+		homeDir, err := os.UserHomeDir()
+		if err != nil || homeDir == "" {
+			homeDir = nexusDir
+		}
+		uploadDir := filepath.Join(homeDir, "Downloads")
+		_ = os.MkdirAll(uploadDir, 0755)
+
+		ext := filepath.Ext(header.Filename)
+		if ext == "" {
+			ext = ".jpg"
+		}
+		cleanName := fmt.Sprintf("terminal_media_%s%s", time.Now().Format("20060102_150405"), ext)
+		dstPath := filepath.Join(uploadDir, cleanName)
+
+		dst, err := os.Create(dstPath)
+		if err != nil {
+			jsonResponse(w, map[string]string{"error": fmt.Sprintf("Erro ao criar arquivo: %v", err)}, http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+
+		if _, err := io.Copy(dst, file); err != nil {
+			jsonResponse(w, map[string]string{"error": fmt.Sprintf("Erro ao gravar mídia: %v", err)}, http.StatusInternalServerError)
+			return
+		}
+
+		log.Printf("📸 [TERMINAL MEDIA] Imagem recebida com sucesso: %s", dstPath)
+		jsonResponse(w, map[string]interface{}{
+			"ok":   true,
+			"path": dstPath,
+			"name": cleanName,
+		}, http.StatusOK)
+	}))
 
 	// 🎬 Módulo 3: Servidor de Conteúdos Estáticos (Vídeos, Carrosséis e Thumbnails)
 	conteudoDir := filepath.Join(nexusDir, "conteudo")

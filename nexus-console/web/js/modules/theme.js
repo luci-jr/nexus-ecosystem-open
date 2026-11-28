@@ -262,3 +262,19 @@
     }
     window.resetFontScale = resetFontScale;
 
+    function hardRefreshConsole(btn) {
+      const icon = btn ? btn.querySelector('svg, i') : document.getElementById('icon-console-refresh');
+      if (icon) {
+        icon.classList.add('animate-spin');
+      }
+      if (typeof showToast === 'function') {
+        showToast('Atualizando Nexus Console... 🔄');
+      }
+      setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('_v', Date.now().toString());
+        window.location.href = url.toString();
+      }, 200);
+    }
+    window.hardRefreshConsole = hardRefreshConsole;
+

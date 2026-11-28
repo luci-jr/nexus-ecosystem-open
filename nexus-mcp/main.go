@@ -63,6 +63,7 @@ func main() {
 	tools.RegistrarToolVisaoUI(s)
 	tools.RegistrarToolsADR(s, paths)
 	tools.RegistrarToolVault(s, paths)
+	tools.RegistrarToolsSecOps(s, paths)
 
 	// 4. Registra os Recursos Nativos (Resources - nexus://)
 	resources.RegistrarResources(s, paths)

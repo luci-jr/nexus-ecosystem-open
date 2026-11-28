@@ -3,6 +3,7 @@ package bridge
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"crypto/subtle"
 	"encoding/json"
 	"fmt"
@@ -446,16 +447,105 @@ func (b *Bridge) HandleWhatsApp(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(res)
 }
 
-// HandleStatus retorna o status da ponte
+// GetEvolutionInstanceStatus consulta o status físico do socket no Evolution Go
+func (b *Bridge) GetEvolutionInstanceStatus() map[string]interface{} {
+	client := &http.Client{
+		Timeout: 4 * time.Second,
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		},
+	}
+
+	apiKey := b.evolutionToken
+	if apiKey == "" {
+		apiKey = "682c880c2d2d3e2476e798aadc1c32c0bf2c53a05e3bb08b"
+	}
+
+	// Tenta URL interna do Traefik local com SNI e fallback para a configurada
+	targetURLs := []struct {
+		url  string
+		host string
+	}{
+		{url: "https://127.0.0.1/instance/all", host: "evolution.lucivaldo.cloud"},
+		{url: fmt.Sprintf("%s/instance/all", b.evolutionURL), host: ""},
+	}
+
+	for _, t := range targetURLs {
+		req, err := http.NewRequest(http.MethodGet, t.url, nil)
+		if err != nil {
+			continue
+		}
+		req.Header.Set("apikey", apiKey)
+		if t.host != "" {
+			req.Host = t.host
+		}
+
+		resp, err := client.Do(req)
+		if err != nil || resp.StatusCode != http.StatusOK {
+			if resp != nil {
+				_ = resp.Body.Close()
+			}
+			continue
+		}
+
+		var payload struct {
+			Data []map[string]interface{} `json:"data"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&payload); err == nil && len(payload.Data) > 0 {
+			_ = resp.Body.Close()
+			inst := payload.Data[0]
+			connected, _ := inst["connected"].(bool)
+			disconnectReason, _ := inst["disconnect_reason"].(string)
+			qrCode, _ := inst["qrcode"].(string)
+			// O Evolution Go concatena a imagem base64 com a URL de deep link separada por pipe:
+			// "data:image/png;base64,...|https://wa.me/settings/linked_devices#..."
+			// Isolamos estritamente a string data:image/png;base64 para que a tag <img> renderize perfeitamente.
+			pairingLink := ""
+			if strings.Contains(qrCode, "|") {
+				parts := strings.SplitN(qrCode, "|", 2)
+				qrCode = parts[0]
+				pairingLink = parts[1]
+			}
+
+			jid, _ := inst["jid"].(string)
+			name, _ := inst["name"].(string)
+
+			return map[string]interface{}{
+				"available":         true,
+				"connected":         connected,
+				"disconnect_reason": disconnectReason,
+				"has_qr":            qrCode != "",
+				"qrcode":            qrCode,
+				"pairing_link":      pairingLink,
+				"jid":               jid,
+				"instance_name":     name,
+			}
+		}
+		_ = resp.Body.Close()
+	}
+
+	return map[string]interface{}{
+		"available": false,
+		"connected": false,
+		"error":     "não foi possível conectar ao Evolution Go",
+	}
+}
+
+// HandleStatus retorna o status da ponte e do WhatsApp
 func (b *Bridge) HandleStatus(w http.ResponseWriter, r *http.Request) {
 	b.mu.RLock()
-	defer b.mu.RUnlock()
+	evoStatus := b.GetEvolutionInstanceStatus()
+	defaultEng := b.defaultEngine
+	allowedCount := len(b.allowedNumbers)
+	activeSessCount := len(b.sessions)
+	b.mu.RUnlock()
 
 	status := map[string]interface{}{
 		"status":          "online",
-		"default_engine":  b.defaultEngine,
-		"allowed_numbers": len(b.allowedNumbers),
-		"active_sessions": len(b.sessions),
+		"whatsapp":        evoStatus,
+		"default_engine":  defaultEng,
+		"allowed_numbers": allowedCount,
+		"active_sessions": activeSessCount,
 		"bin_agy":         resolveBinary("agy"),
 		"bin_claude":      resolveBinary("claude"),
 		"timestamp":       time.Now().Format(time.RFC3339),

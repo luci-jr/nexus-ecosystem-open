@@ -40,7 +40,7 @@ const (
 // Senhas que já apareceram em código, exemplos ou tutoriais públicos.
 // São tratadas como "sem senha": nunca autenticam ninguém.
 var senhasVazadas = map[string]bool{
-	"REDACTED_DEFAULT_PASSWORD":          true,
+	"nexus@lucivaldo2026":          true,
 	"nexus2026":                    true,
 	"altere_sua_senha_segura":      true,
 	"altere_sua_senha_segura_aqui": true,

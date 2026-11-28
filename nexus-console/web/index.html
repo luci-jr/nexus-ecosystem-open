@@ -85,12 +85,17 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-sm sm:text-lg tracking-tight text-slate-900 dark:text-white group-hover:text-amber-500 transition truncate">NEXUS CONSOLE</h1>
-            <span id="nexus-console-version-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 inline-flex whitespace-nowrap">v2.2.33 Go</span>
+            <span id="nexus-console-version-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 inline-flex whitespace-nowrap">v2.2.36 Go</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <!-- Botão de Refresh / Recarregar Console (À esquerda dos controles de fonte) -->
+        <button onclick="hardRefreshConsole(this)" id="btn-console-refresh" class="p-1.5 sm:p-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-300/80 dark:border-slate-700/80 transition flex items-center justify-center shrink-0 cursor-pointer group" title="Recarregar Console (F5)">
+          <i data-lucide="rotate-cw" id="icon-console-refresh" class="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-amber-500 transition-transform"></i>
+        </button>
+
         <!-- Controles de Acessibilidade: Tamanho de Fonte (A-, A, A+ / Multiescala progressiva) -->
         <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/80 dark:border-slate-700/80 text-xs font-mono font-bold select-none shrink-0 shadow-xs">
           <button onclick="decreaseFontScale()" id="btn-font-sm" class="font-scale-btn px-1.5 py-0.5 rounded cursor-pointer" title="Diminuir tamanho da fonte (A-)">A-</button>
@@ -1454,11 +1459,11 @@
             <div id="col-in-progress" ondragover="onTaskDragOver(event)" ondragleave="onTaskDragLeave(event)" ondrop="onTaskDrop(event, 'in_progress')" class="space-y-3 min-h-[140px] max-h-[580px] overflow-y-auto pr-1 custom-scrollbar transition-all duration-200 rounded-xl p-1"></div>
           </div>
 
-          <!-- 4. Em Homologação & QA -->
+          <!-- 4. Em Homologação -->
           <div class="space-y-3" id="col-wrapper-homologacao">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
               <span class="text-xs font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-purple-500"></span> 🔬 Homologação &amp; QA
+                <span class="w-2 h-2 rounded-full bg-purple-500"></span> 🔬 Homologação
               </span>
               <div class="flex items-center gap-2">
                 <span id="badge-homologacao" class="text-xs font-mono font-bold text-purple-600 dark:text-purple-400">0</span>
@@ -1685,7 +1690,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <!-- Seletor de Terminal: Nuvem vs Local (Toggles Liga/Desliga) -->
                 <div id="term-node-selector" class="flex items-center gap-1 p-1 bg-slate-200/90 dark:bg-slate-900/90 rounded-xl border border-slate-300/80 dark:border-slate-800 text-xs font-mono shrink-0 shadow-inner">
-                  <button onclick="toggleTerminalNode('cloud')" id="btn-term-node-cloud" class="px-2.5 sm:px-3 py-1 rounded-lg font-medium transition flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" title="Ligar / Desligar Shell Linux na Nuvem AWS">
+                  <button onclick="toggleTerminalNode('cloud')" id="btn-term-node-cloud" class="hidden px-2.5 sm:px-3 py-1 rounded-lg font-medium transition items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" style="display: none !important;" title="Ligar / Desligar Shell Linux na Nuvem AWS">
                     <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
                     <span>Nuvem AWS</span>
                     <span id="term-cloud-dot" class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600" title="Shell Nuvem Desligado"></span>
@@ -1708,7 +1713,7 @@
                   <span class="hidden md:inline">Claude</span>
                   <span id="term-claude-dot" class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600" title="Claude inativo"></span>
                 </button>
-                <button id="btn-term-swarm" onclick="sendTerminalCommand('docker service ls\n')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1.5 cursor-pointer" title="Ver serviços Swarm na Nuvem AWS">
+                <button id="btn-term-swarm" onclick="sendTerminalCommand('docker service ls\n')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1.5 cursor-pointer" title="Ver serviços Docker Swarm Locais">
                   <i data-lucide="layers" class="w-3.5 h-3.5"></i>
                   <span class="hidden md:inline">Swarm</span>
                 </button>
@@ -1725,8 +1730,163 @@
               </div>
             </div>
           </div>
-          <!-- Contêiner do Canvas do Terminal -->
-          <div id="terminal-container" class="w-full h-[540px] rounded-xl overflow-hidden bg-[#080c14] p-2 border border-slate-800 shadow-2xl font-mono text-sm"></div>
+          <!-- Contêiner do Canvas do Terminal (Responsivo e com rolagem fluida) -->
+          <div id="terminal-container" class="w-full h-[380px] sm:h-[460px] md:h-[540px] rounded-xl overflow-hidden bg-[#080c14] p-2 border border-slate-800 shadow-2xl font-mono text-xs sm:text-sm"></div>
+
+          <!-- Barra de Atalhos e Teclado Auxiliar Mobile (Interface Idêntica ao Orca Mobile) -->
+          <div id="terminal-mobile-toolbar" class="flex flex-col gap-2 pt-2">
+            <!-- Linha 1: Barra de Atalhos e Teclas Especiais (Organizada: Colar, Esc, Tab, Enter, Backspace, Del, Setas...) -->
+            <div id="term-accessory-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-mono select-none" style="scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;">
+              <!-- 1. Botão Colar do Clipboard -->
+              <button onclick="pasteToMobileTerminal()" class="h-8 px-3 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-200 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-sans text-xs font-medium cursor-pointer shadow-xs" title="Colar da Área de Transferência">
+                Colar
+              </button>
+
+              <!-- 2. Sequência de Controle: Esc, Tab, Enter (Ent), Backspace, Del, Space -->
+              <button onclick="sendMobileTerminalKey('\x1b')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-200 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs font-medium cursor-pointer shadow-xs" title="Escape">Esc</button>
+              
+              <button onclick="sendMobileTerminalKey('\t')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-200 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs font-semibold cursor-pointer shadow-xs" title="Tab">Tab</button>
+
+              <!-- Tecla Enter Destacada (Estilo Orca: "Ent") -->
+              <button onclick="sendMobileTerminalKey('\r')" class="h-8 px-3 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 active:bg-emerald-500/40 text-emerald-400 border border-emerald-500/40 flex items-center justify-center shrink-0 transition font-mono text-xs font-bold cursor-pointer shadow-xs" title="Enter (Executar Comando)">
+                Ent ↵
+              </button>
+
+              <button onclick="sendMobileTerminalKey('\x7f')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Backspace (Apagar)">⌫</button>
+
+              <button onclick="sendMobileTerminalKey('\x1b[3~')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Delete">Del</button>
+
+              <button onclick="sendMobileTerminalKey(' ')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Espaço">Space</button>
+
+              <div class="h-5 w-[1px] bg-slate-800 mx-0.5 shrink-0"></div>
+
+              <!-- 3. Navegação de Cursor e Histórico (Setas) -->
+              <button onclick="sendMobileTerminalKey('\x1b[A')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-amber-400 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs font-bold cursor-pointer shadow-xs" title="Seta Cima (Histórico)">↑</button>
+              <button onclick="sendMobileTerminalKey('\x1b[B')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-amber-400 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs font-bold cursor-pointer shadow-xs" title="Seta Baixo (Histórico)">↓</button>
+              <button onclick="sendMobileTerminalKey('\x1b[D')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Seta Esquerda">←</button>
+              <button onclick="sendMobileTerminalKey('\x1b[C')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Seta Direita">→</button>
+
+              <div class="h-5 w-[1px] bg-slate-800 mx-0.5 shrink-0"></div>
+
+              <!-- 4. Modificadores -->
+              <button id="btn-mod-ctrl" onclick="toggleMobileModifier('ctrl')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-200 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Control">Ctrl</button>
+              <button id="btn-mod-alt" onclick="toggleMobileModifier('alt')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-200 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Alt">Alt</button>
+              <button id="btn-mod-shift" onclick="toggleMobileModifier('shift')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-200 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Shift">Shift</button>
+              <button onclick="sendMobileTerminalKey('\x1b[Z')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Shift+Tab">Shift+Tab</button>
+
+              <div class="h-5 w-[1px] bg-slate-800 mx-0.5 shrink-0"></div>
+
+              <!-- 5. Atalhos Rápidos Unix / Terminal -->
+              <button onclick="sendMobileTerminalKey('\x03')" class="h-8 px-2.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 active:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0 transition font-mono text-xs font-semibold cursor-pointer shadow-xs" title="Ctrl+C (Interromper)">Ctrl+C</button>
+              <button onclick="sendMobileTerminalKey('\x04')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+D (EOF/Sair)">Ctrl+D</button>
+              <button onclick="sendMobileTerminalKey('\x0c')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+L (Limpar Tela)">Ctrl+L</button>
+              <button onclick="sendMobileTerminalKey('\x1a')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+Z (Suspender)">Ctrl+Z</button>
+              <button onclick="sendMobileTerminalKey('\x12')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+R (Busca Histórico)">Ctrl+R</button>
+              <button onclick="sendMobileTerminalKey('\x01')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+A (Início Linha)">Ctrl+A</button>
+              <button onclick="sendMobileTerminalKey('\x05')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+E (Fim Linha)">Ctrl+E</button>
+              <button onclick="sendMobileTerminalKey('\x17')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+W (Apagar Palavra)">Ctrl+W</button>
+              <button onclick="sendMobileTerminalKey('\x15')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Ctrl+U (Apagar Linha)">Ctrl+U</button>
+
+              <div class="h-5 w-[1px] bg-slate-800 mx-0.5 shrink-0"></div>
+
+              <!-- 6. Caracteres Unix Úteis -->
+              <button onclick="sendMobileTerminalKey('|')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-cyan-400 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs font-bold cursor-pointer shadow-xs" title="Pipe">|</button>
+              <button onclick="sendMobileTerminalKey('/')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Barra">/</button>
+              <button onclick="sendMobileTerminalKey('-')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Traço">-</button>
+              <button onclick="sendMobileTerminalKey('~')" class="h-8 px-2.5 rounded-md bg-[#1e222b] hover:bg-[#2a303c] active:bg-slate-700 text-slate-300 border border-[#2d323f] flex items-center justify-center shrink-0 transition font-mono text-xs cursor-pointer shadow-xs" title="Home ~">~</button>
+            </div>
+
+            <!-- Linha 2A: Pill "Entrada em tempo real / Toque para mostrar o teclado" (Idêntico ao Orca Mobile) -->
+            <div id="term-mobile-pill-wrapper" class="relative w-full rounded-2xl bg-[#14171f] hover:bg-[#181c25] border border-[#272d3b] focus-within:border-emerald-500/60 focus-within:ring-1 focus-within:ring-emerald-500/30 transition-all shadow-lg px-3.5 py-2 flex items-center gap-3">
+              <!-- Ícone Teclado Estilizado do Orca -->
+              <button type="button" onclick="toggleMobileKeyboard()" class="shrink-0 text-slate-400 hover:text-white transition cursor-pointer p-1 -ml-1" title="Abrir Teclado Virtual">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                  <line x1="6" y1="8" x2="6.01" y2="8"></line>
+                  <line x1="10" y1="8" x2="10.01" y2="8"></line>
+                  <line x1="14" y1="8" x2="14.01" y2="8"></line>
+                  <line x1="18" y1="8" x2="18.01" y2="8"></line>
+                  <line x1="6" y1="12" x2="6.01" y2="12"></line>
+                  <line x1="10" y1="12" x2="10.01" y2="12"></line>
+                  <line x1="14" y1="12" x2="14.01" y2="12"></line>
+                  <line x1="18" y1="12" x2="18.01" y2="12"></line>
+                  <line x1="7" y1="16" x2="17" y2="16"></line>
+                </svg>
+              </button>
+
+              <!-- Campo de Entrada com Placeholder Duplo Estilo Orca -->
+              <div class="relative flex-1 min-w-0 flex items-center">
+                <input type="text" id="term-realtime-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full bg-transparent text-xs font-mono text-slate-100 placeholder-transparent focus:outline-none z-10 py-1" oninput="handleRealtimeTerminalInput(this)" onkeydown="if(event.key==='Enter') submitRealtimeTerminalInput()">
+                
+                <!-- Label Estilizado (Some quando há texto) -->
+                <div id="term-realtime-label" onclick="focusRealtimeTerminalInput()" class="absolute inset-0 flex flex-col justify-center pointer-events-none select-none transition-opacity">
+                  <span class="text-[12px] font-medium text-slate-200 leading-tight">Entrada em tempo real</span>
+                  <span class="text-[10px] text-slate-400 leading-tight">Toque para mostrar o teclado</span>
+                </div>
+              </div>
+
+              <!-- Ações da Direita: Foto/Mídia da Câmera, Microfone de Voz e Enviar (Z-Index Elevado para Toque Garantido) -->
+              <div class="flex items-center gap-1 shrink-0 text-slate-400 relative z-20">
+                <!-- Input de Arquivo Oculto para Câmera ou Galeria -->
+                <input type="file" id="term-media-file-input" accept="image/*" class="hidden" onchange="handleTerminalMediaUpload(this)">
+
+                <!-- Botão 1: Anexar Foto da Câmera ou Galeria ao Terminal (Injeta o caminho da foto para Claude / Lucy / IA) -->
+                <button type="button" onclick="triggerTerminalMediaUpload()" class="p-1.5 hover:text-white hover:bg-slate-800 active:bg-slate-700 rounded-lg transition cursor-pointer" style="touch-action: manipulation;" title="Anexar Foto da Câmera ou Galeria (Injeta caminho no terminal para IA)">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                </button>
+
+                <!-- Botão 2: Ditado por Voz em Tempo Real (pt-BR) -->
+                <button type="button" id="btn-term-mic" onclick="toggleSpeechRecognition()" class="p-1.5 hover:text-white hover:bg-slate-800 active:bg-slate-700 rounded-lg transition cursor-pointer" style="touch-action: manipulation;" title="Ditado por Voz para o Terminal (pt-BR)">
+                  <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Botão 3: Enviar Comando (Aparece quando há texto digitado) -->
+                <button type="button" id="btn-term-send" onclick="submitRealtimeTerminalInput()" class="hidden p-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg transition cursor-pointer shadow-xs" style="touch-action: manipulation;" title="Enviar Comando">
+                  <i data-lucide="corner-down-left" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Linha 2B: Barra de Gravação Ativa de Áudio/Voz (Visual Claro com Pausar/Continuar, Excluir e Enviar) -->
+            <div id="term-voice-recording-bar" class="hidden w-full rounded-2xl bg-[#1a0e14] border border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.25)] px-3.5 py-2 flex items-center justify-between gap-2.5 transition-all animate-in fade-in duration-200">
+              <!-- Indicador de Gravação Ativa e Cronômetro -->
+              <div class="flex items-center gap-2 shrink-0" id="term-voice-status-wrap">
+                <span id="term-voice-dot-container" class="relative flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+                </span>
+                <span id="term-voice-timer" class="font-mono text-xs font-bold text-rose-400">00:00</span>
+                <span id="term-voice-state-badge" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">Pausado</span>
+              </div>
+
+              <!-- Preview da Transcrição em Tempo Real -->
+              <div class="flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-xs font-mono text-slate-200 px-1" id="term-voice-preview">
+                Gravando... Fale seu comando
+              </div>
+
+              <!-- Ações da Gravação: Excluir/Cancelar, Pausar/Continuar e Enviar -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <!-- 1. Cancelar e Excluir Gravação (Lixeira) -->
+                <button type="button" id="btn-voice-cancel" onclick="cancelVoiceRecording()" class="p-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 transition cursor-pointer active:scale-95 flex items-center justify-center" title="Excluir e Descartar Áudio">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+
+                <!-- 2. Pausar / Continuar Gravação -->
+                <button type="button" id="btn-voice-pause-resume" onclick="togglePauseResumeVoice()" class="p-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40 transition cursor-pointer active:scale-95 flex items-center justify-center" title="Pausar Gravação">
+                  <i data-lucide="pause" class="w-4 h-4"></i>
+                </button>
+
+                <!-- 3. Enviar Imediato com Enter para o Terminal -->
+                <button type="button" id="btn-voice-send" onclick="sendVoiceRecording()" class="p-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold shadow-md shadow-emerald-950/40 transition cursor-pointer active:scale-95 flex items-center justify-center" title="Enviar Comando ao Terminal">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1750,9 +1910,52 @@
             </p>
           </div>
           <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+            <span id="bridge-wa-real-badge" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Verificando Socket...
+            </span>
             <button onclick="refreshWhatsAppTab(true)" id="btn-refresh-whatsapp" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Atualizar status da ponte e sessões">
               <i data-lucide="refresh-cw" id="icon-refresh-whatsapp" class="w-3.5 h-3.5"></i> Atualizar Status
             </button>
+          </div>
+        </div>
+
+        <!-- Banner de Alerta / Reconexão QR Code (Visível quando Desconectado) -->
+        <div id="whatsapp-reconnect-banner" class="hidden glass-card p-5 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-500 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm text-rose-500 flex items-center gap-2">
+                  WhatsApp Desconectado da Meta
+                  <span id="whatsapp-disconnect-reason" class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-400">401: logged out</span>
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-xl">
+                  O socket do WhatsApp no Evolution Go foi desvinculado. O envio de vagas pelo Frellas e respostas de mensagens no WhatsApp estão pausados até reconectar.
+                </p>
+              </div>
+            </div>
+            <button onclick="refreshWhatsAppTab(true)" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 transition shrink-0 cursor-pointer shadow-sm">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Atualizar QR Code
+            </button>
+          </div>
+
+          <div id="whatsapp-qr-container" class="hidden flex flex-col sm:flex-row items-center gap-6 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+            <div class="bg-white p-3 rounded-xl shrink-0 shadow-lg flex items-center justify-center">
+              <img id="whatsapp-qr-img" src="" alt="QR Code WhatsApp" class="w-48 h-48 sm:w-56 sm:h-56 object-contain" />
+            </div>
+            <div class="space-y-2 text-xs text-slate-300">
+              <p class="font-bold text-white text-sm">Como reconectar em 5 segundos:</p>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-400">
+                <li>Abra o <strong class="text-white">WhatsApp</strong> no seu celular.</li>
+                <li>Toque em <strong class="text-white">Mais opções (⋮)</strong> ou <strong class="text-white">Ajustes</strong> ➔ <strong class="text-white">Aparelhos conectados</strong>.</li>
+                <li>Toque em <strong class="text-emerald-400">Conectar um aparelho</strong> e aponte a câmera para o QR Code ao lado.</li>
+              </ol>
+              <p class="text-[11px] text-amber-400 font-mono mt-2">
+                ⚡ Assim que parear, o status mudará automaticamente para Online e a esteira voltará a rodar.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -2283,7 +2486,7 @@
               <option value="backlog">📌 Backlog Prioritário</option>
               <option value="todo">📋 A Fazer (To Do)</option>
               <option value="in_progress">🚀 Em Andamento</option>
-              <option value="homologacao">🔬 Em Homologação &amp; QA</option>
+              <option value="homologacao">🔬 Em Homologação</option>
               <option value="done">✅ Concluídas</option>
               <option value="archived">🗄️ Arquivado &amp; Descontinuado</option>
             </select>
@@ -2365,14 +2568,19 @@
             </div>
             <div>
               <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Fase Atual</span>
-              <select id="detail-select-section" onchange="changeTaskSectionFromDetail(this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-[#ff914d] cursor-pointer">
-                <option value="backlog">📌 Backlog</option>
-                <option value="todo">📋 A Fazer</option>
-                <option value="in_progress">🚀 Em Andamento</option>
-                <option value="homologacao">🔬 Homologação &amp; QA</option>
-                <option value="done">✅ Concluído</option>
-                <option value="archived">🗄️ Arquivado / Descontinuado</option>
-              </select>
+              <div class="relative inline-flex items-center">
+                <select id="detail-select-section" onchange="changeTaskSectionFromDetail(this.value)" class="text-xs font-bold pl-3 pr-8 py-1.5 rounded-xl border transition-all cursor-pointer appearance-none shadow-xs focus:outline-none focus:ring-2 focus:ring-[#ff914d]/50 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700">
+                  <option value="backlog" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">📌 Backlog</option>
+                  <option value="todo" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">📋 A Fazer</option>
+                  <option value="in_progress" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">🚀 Em Andamento</option>
+                  <option value="homologacao" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">🔬 Homologação</option>
+                  <option value="done" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">✅ Concluído</option>
+                  <option value="archived" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">🗄️ Arquivado / Descontinuado</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-current opacity-70">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
             </div>
             <div>
               <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Etiquetas</span>
@@ -2784,17 +2992,17 @@
   </footer>
 
   <!-- 🧠 Módulos JavaScript Arquiteturais do Nexus Console -->
-  <script src="js/modules/theme.js?v=2.2.33"></script>
-  <script src="js/modules/auth.js?v=2.2.33"></script>
-  <script src="js/modules/nav.js?v=2.2.33"></script>
-  <script src="js/modules/modal.js?v=2.2.33"></script>
-  <script src="js/modules/whatsapp.js?v=2.2.33"></script>
-  <script src="js/modules/conteudo.js?v=2.2.33"></script>
-  <script src="js/modules/sites.js?v=2.2.33"></script>
-  <script src="js/modules/vault.js?v=2.2.33"></script>
-  <script src="js/modules/terminal.js?v=2.2.33"></script>
-  <script src="js/modules/data.js?v=2.2.33"></script>
-  <script src="js/modules/neural_engine.js?v=2.2.33"></script>
-  <script src="js/modules/app.js?v=2.2.33"></script>
+  <script src="js/modules/theme.js?v=2.2.34"></script>
+  <script src="js/modules/auth.js?v=2.2.34"></script>
+  <script src="js/modules/nav.js?v=2.2.34"></script>
+  <script src="js/modules/modal.js?v=2.2.34"></script>
+  <script src="js/modules/whatsapp.js?v=2.2.34"></script>
+  <script src="js/modules/conteudo.js?v=2.2.34"></script>
+  <script src="js/modules/sites.js?v=2.2.34"></script>
+  <script src="js/modules/vault.js?v=2.2.34"></script>
+  <script src="js/modules/terminal.js?v=2.2.34"></script>
+  <script src="js/modules/data.js?v=2.2.34"></script>
+  <script src="js/modules/neural_engine.js?v=2.2.34"></script>
+  <script src="js/modules/app.js?v=2.2.34"></script>
 </body>
 </html>

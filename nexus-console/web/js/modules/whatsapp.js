@@ -13,7 +13,7 @@
 
     async function loadWhatsAppTab() {
       try {
-        // Status da Ponte
+        // Status da Ponte & Socket Evolution Go
         const resStatus = await fetch('/api/ponte/status');
         if (resStatus.ok) {
           const status = await resStatus.json();
@@ -24,6 +24,65 @@
               ? 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
               : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-rose-500/10 text-rose-500 border border-rose-500/20';
           }
+
+          // Atualiza status real do socket WhatsApp (conectado vs desconectado)
+          const wa = status.whatsapp || {};
+          const isConnected = wa.connected === true;
+
+          // Badges globais do Topo e Cards
+          const topBadge = document.getElementById('whatsapp-badge');
+          if (topBadge) {
+            topBadge.textContent = isConnected ? 'Online' : 'Desconectado';
+            topBadge.className = isConnected
+              ? 'tab-badge text-emerald-400 font-semibold'
+              : 'tab-badge text-rose-500 font-bold animate-pulse';
+          }
+
+          const homeCardWa = document.getElementById('home-card-whatsapp');
+          if (homeCardWa) {
+            homeCardWa.textContent = isConnected ? 'Conectado' : 'Desconectado';
+            homeCardWa.className = isConnected
+              ? 'text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 shrink-0'
+              : 'text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0 animate-pulse';
+          }
+
+          // Badge da Aba WhatsApp
+          const waRealBadge = document.getElementById('bridge-wa-real-badge');
+          if (waRealBadge) {
+            if (isConnected) {
+              waRealBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5';
+              waRealBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> WhatsApp Conectado';
+            } else {
+              waRealBadge.className = 'px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center gap-1.5 animate-pulse';
+              waRealBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span> WhatsApp Desconectado';
+            }
+          }
+
+          // Banner de Alerta e QR Code
+          const reconnectBanner = document.getElementById('whatsapp-reconnect-banner');
+          const qrContainer = document.getElementById('whatsapp-qr-container');
+          const qrImg = document.getElementById('whatsapp-qr-img');
+          const discReason = document.getElementById('whatsapp-disconnect-reason');
+
+          if (reconnectBanner) {
+            if (!isConnected) {
+              reconnectBanner.classList.remove('hidden');
+              if (discReason) {
+                discReason.textContent = wa.disconnect_reason || 'desconectado';
+              }
+              if (wa.qrcode && qrImg && qrContainer) {
+                // Garante que se vier com pipe da Evolution Go, extrai apenas o data URI
+                const cleanQr = wa.qrcode.includes('|') ? wa.qrcode.split('|')[0] : wa.qrcode;
+                qrImg.src = cleanQr;
+                qrContainer.classList.remove('hidden');
+              } else if (qrContainer) {
+                qrContainer.classList.add('hidden');
+              }
+            } else {
+              reconnectBanner.classList.add('hidden');
+            }
+          }
+
           const engineVal = document.getElementById('bridge-engine-val');
           if (engineVal) engineVal.textContent = (status.default_engine || 'agy') + ' (Headless)';
           const binVal = document.getElementById('bridge-bin-val');
@@ -136,7 +195,7 @@
       const resTime = document.getElementById('whatsapp-res-time');
       const resMeta = document.getElementById('whatsapp-res-meta');
 
-      const number = senderInput && senderInput.value.trim() ? senderInput.value.trim() : '5511999990000';
+      const number = senderInput && senderInput.value.trim() ? senderInput.value.trim() : '559182687350';
       const text = textInput ? textInput.value.trim() : '';
       if (!text) {
         NexusModal.alert('Campo Obrigatório', 'Digite a mensagem de texto que desejas disparar para o WhatsApp.', 'warning');
@@ -195,7 +254,7 @@
       const resTime = document.getElementById('whatsapp-res-time');
       const resMeta = document.getElementById('whatsapp-res-meta');
 
-      const sender = senderInput && senderInput.value.trim() ? senderInput.value.trim() : '5511999990000';
+      const sender = senderInput && senderInput.value.trim() ? senderInput.value.trim() : '559182687350';
       const text = textInput ? textInput.value.trim() : '';
       if (!text) {
         NexusModal.alert('Campo Obrigatório', 'Digite a pergunta ou comando que o Lucy deve responder.', 'warning');
@@ -261,7 +320,7 @@
       const resTime = document.getElementById('whatsapp-res-time');
       const resMeta = document.getElementById('whatsapp-res-meta');
 
-      const sender = senderInput && senderInput.value.trim() ? senderInput.value.trim() : '5511999990000';
+      const sender = senderInput && senderInput.value.trim() ? senderInput.value.trim() : '559182687350';
       const text = textInput ? textInput.value.trim() : '';
       if (!text) {
         NexusModal.alert('Campo Obrigatório', 'Digite uma mensagem ou comando para simular.', 'warning');

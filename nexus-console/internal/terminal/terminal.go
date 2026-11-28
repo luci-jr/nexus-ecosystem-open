@@ -190,7 +190,17 @@ func (h *Handler) HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	}
 
 	cmd := exec.Command(shell, "-l")
-	cmd.Dir = h.nexusDir
+
+	// Determina o diretório de inicialização do terminal (pasta raiz do usuário / home por padrão)
+	termDir := os.Getenv("NEXUS_TERMINAL_DIR")
+	if termDir == "" {
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			termDir = home
+		} else {
+			termDir = h.nexusDir
+		}
+	}
+	cmd.Dir = termDir
 
 	if isLocalMode {
 		if target == "cloud" {

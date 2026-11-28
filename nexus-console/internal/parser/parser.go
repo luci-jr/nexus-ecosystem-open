@@ -607,7 +607,7 @@ func GetSystemStatus(nexusDir string) SystemStatus {
 				Status:      "Online",
 				Replicas:    "AWS RDS Multi-AZ",
 				Latency:     pgLat,
-				Endpoint:    "db.example.internal:5432",
+				Endpoint:    "nexus-db.ct0yce6eg0oi.us-east-2.rds.amazonaws.com:5432",
 				Image:       "AWS Managed PostgreSQL 16.3",
 				Network:     "VPC AWS Privada",
 				Details:     "Bancos: evogo_auth, evogo_users, n8ndb, evolution",

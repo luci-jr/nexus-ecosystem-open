@@ -98,6 +98,8 @@ nexus-mcp/
 | `nexus_engenharia_reversa_ui` | Engenharia reversa visual (estilo Vision Models) para geração de componentes Angular 21 Standalone. |
 | `nexus_listar_adrs` | Lista todos os Architecture Decision Records (ADRs) oficiais com status e data. |
 | `nexus_gerar_adr` | Gera e registra um novo Architecture Decision Record (ADR) padronizado no diretório `nexus/docs/adrs/`. |
+| `nexus_sanitizar_pii` | Sanitização SecOps em Go: expurgo cirúrgico de CPF, CNPJ, Chave Pix, Cartão (Luhn), Telefones BR e Segredos Dev. |
+| `nexus_guardar_input` | Firewall de Prompt Injection, Jailbreak, esteganografia Unicode (zero-width chars) e extração de system prompt. |
 
 ---
 

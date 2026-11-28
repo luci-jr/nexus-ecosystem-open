@@ -5,7 +5,7 @@
     let termHeartbeatInterval = null;
     let termReconnectTimer = null;
     let termReconnectAttempts = 0;
-    let currentTerminalTarget = 'cloud'; // 'cloud' | 'local' | 'none'
+    let currentTerminalTarget = 'local'; // 'cloud' | 'local' | 'none'
     let isLucyActive = false;
     let isClaudeActive = false;
     let isAgentPcOnline = false;
@@ -67,19 +67,10 @@
 
       const isLocalDev = document.body.classList.contains('local-dev-mode');
 
-      // ☁️ Botão Nó Cloud (Nuvem AWS)
-      if (btnCloud && dotCloud) {
-        btnCloud.style.display = '';
-        btnCloud.classList.remove('hidden');
-        if (currentTerminalTarget === 'cloud') {
-          btnCloud.className = CLASS_ON_NODE;
-          dotCloud.className = DOT_ON;
-          dotCloud.title = 'Shell Cloud Ligado e Ativo';
-        } else {
-          btnCloud.className = CLASS_OFF_NODE;
-          dotCloud.className = DOT_OFF;
-          dotCloud.title = 'Shell Cloud Desligado (Clique para Ligar)';
-        }
+      // ☁️ Botão Nó Cloud (Nuvem AWS oculto pois o Nexus opera localmente)
+      if (btnCloud) {
+        btnCloud.style.display = 'none';
+        btnCloud.classList.add('hidden');
       }
 
       // 💻 Botão Nó Local
@@ -518,7 +509,7 @@
         termInstance.clear();
       }
       if (currentTerminalTarget === 'none') {
-        currentTerminalTarget = 'cloud';
+        currentTerminalTarget = 'local';
       }
       updateTerminalControlsUI();
       connectTerminalSocket();
@@ -549,6 +540,515 @@
         }, 500);
       }
     }
+
+    // ==========================================
+    // CONTROLES MOBILE & ACESSÓRIOS ESTILO ORCA
+    // ==========================================
+    let mobileModifiers = {
+      shift: false,
+      ctrl: false,
+      alt: false
+    };
+    let speechRecognitionInstance = null;
+    let isSpeechRecording = false;
+
+    function toggleMobileKeyboard() {
+      const realtimeInput = document.getElementById('term-realtime-input');
+      if (realtimeInput) {
+        realtimeInput.focus();
+        realtimeInput.click();
+      } else if (termInstance) {
+        termInstance.focus();
+      }
+    }
+    window.toggleMobileKeyboard = toggleMobileKeyboard;
+
+    async function pasteToMobileTerminal() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            sendMobileTerminalKey(text);
+            showToast('Texto colado da área de transferência! 📋');
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback silencioso para prompt
+      }
+      const text = prompt('Cole aqui o texto ou comando para o terminal:');
+      if (text) {
+        sendMobileTerminalKey(text);
+      }
+    }
+    window.pasteToMobileTerminal = pasteToMobileTerminal;
+
+    function toggleMobileModifier(mod) {
+      if (!mobileModifiers.hasOwnProperty(mod)) return;
+      mobileModifiers[mod] = !mobileModifiers[mod];
+      const btn = document.getElementById('btn-mod-' + mod);
+      if (btn) {
+        if (mobileModifiers[mod]) {
+          btn.classList.add('bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/60');
+          btn.classList.remove('bg-[#1e222b]', 'text-slate-200', 'border-[#2d323f]');
+        } else {
+          btn.classList.remove('bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/60');
+          btn.classList.add('bg-[#1e222b]', 'text-slate-200', 'border-[#2d323f]');
+        }
+      }
+    }
+    window.toggleMobileModifier = toggleMobileModifier;
+
+    function resetMobileModifiers() {
+      ['shift', 'ctrl', 'alt'].forEach(mod => {
+        mobileModifiers[mod] = false;
+        const btn = document.getElementById('btn-mod-' + mod);
+        if (btn) {
+          btn.classList.remove('bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/60');
+          btn.classList.add('bg-[#1e222b]', 'text-slate-200', 'border-[#2d323f]');
+        }
+      });
+    }
+
+    function sendMobileTerminalKey(key) {
+      let finalKey = key;
+
+      // Se houver modificador Ctrl ativo e a tecla for uma letra a-z
+      if (mobileModifiers.ctrl && key.length === 1) {
+        const code = key.toUpperCase().charCodeAt(0);
+        if (code >= 65 && code <= 90) {
+          finalKey = String.fromCharCode(code - 64);
+        }
+      }
+
+      if (termSocket && termSocket.readyState === WebSocket.OPEN) {
+        termSocket.send(finalKey);
+        if (termInstance) termInstance.focus();
+      } else {
+        reconnectTerminal();
+        setTimeout(() => {
+          if (termSocket && termSocket.readyState === WebSocket.OPEN) {
+            termSocket.send(finalKey);
+          }
+        }, 300);
+      }
+
+      // Desativa modificadores após o envio de uma tecla comum
+      if (mobileModifiers.ctrl || mobileModifiers.shift || mobileModifiers.alt) {
+        resetMobileModifiers();
+      }
+    }
+    window.sendMobileTerminalKey = sendMobileTerminalKey;
+
+    function focusRealtimeTerminalInput() {
+      const input = document.getElementById('term-realtime-input');
+      if (input) input.focus();
+    }
+    window.focusRealtimeTerminalInput = focusRealtimeTerminalInput;
+
+    function handleRealtimeTerminalInput(el) {
+      const label = document.getElementById('term-realtime-label');
+      const sendBtn = document.getElementById('btn-term-send');
+      const val = el.value || '';
+      if (val.length > 0) {
+        if (label) label.classList.add('opacity-0');
+        if (sendBtn) sendBtn.classList.remove('hidden');
+      } else {
+        if (label) label.classList.remove('opacity-0');
+        if (sendBtn) sendBtn.classList.add('hidden');
+      }
+    }
+    window.handleRealtimeTerminalInput = handleRealtimeTerminalInput;
+
+    function submitRealtimeTerminalInput() {
+      const input = document.getElementById('term-realtime-input');
+      if (!input) return;
+      const cmd = input.value;
+      if (cmd !== undefined && cmd !== null && cmd.length > 0) {
+        sendTerminalCommand(cmd + '\r');
+        input.value = '';
+        handleRealtimeTerminalInput(input);
+      } else {
+        // Se estiver vazio, envia apenas Enter (como a tecla Ent)
+        sendMobileTerminalKey('\r');
+      }
+    }
+    window.submitRealtimeTerminalInput = submitRealtimeTerminalInput;
+
+    // Atalhos Rápidos Unix / Comandos Frequentes
+    function showQuickCommandsSheet() {
+      const commands = [
+        { label: 'lucy', cmd: 'lucy\n' },
+        { label: 'claude', cmd: 'claude\n' },
+        { label: 'git status', cmd: 'git status\n' },
+        { label: 'git diff', cmd: 'git diff\n' },
+        { label: 'ls -la', cmd: 'ls -la\n' },
+        { label: 'docker ps', cmd: 'docker ps\n' },
+        { label: 'htop', cmd: 'htop\n' },
+        { label: 'clear', cmd: 'clear\n' },
+        { label: 'exit', cmd: 'exit\n' }
+      ];
+      
+      const menu = document.createElement('div');
+      menu.id = 'quick-cmd-sheet';
+      menu.className = 'fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-150';
+      menu.onclick = (e) => {
+        if (e.target === menu) menu.remove();
+      };
+
+      menu.innerHTML = `
+        <div class="w-full max-w-sm rounded-2xl bg-[#14171f] border border-[#272d3b] p-4 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div class="flex items-center gap-2 text-slate-200 font-mono text-xs font-bold">
+              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+              <span>Comandos Rápidos</span>
+            </div>
+            <button onclick="document.getElementById('quick-cmd-sheet').remove()" class="text-slate-400 hover:text-white text-xs font-mono">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            ${commands.map(c => `
+              <button onclick="sendTerminalCommand('${c.cmd}'); document.getElementById('quick-cmd-sheet').remove();" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 text-left transition active:scale-95 flex items-center justify-between">
+                <span>${c.label}</span>
+                <span class="text-slate-500 text-[10px]">↵</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.body.appendChild(menu);
+      if (window.lucide) lucide.createIcons();
+    }
+    window.showQuickCommandsSheet = showQuickCommandsSheet;
+
+    // 📸 Upload de Foto/Mídia da Câmera ou Galeria para o Terminal (IA/Bash)
+    function triggerTerminalMediaUpload() {
+      const fileInput = document.getElementById('term-media-file-input');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    }
+    window.triggerTerminalMediaUpload = triggerTerminalMediaUpload;
+
+    async function handleTerminalMediaUpload(input) {
+      if (!input || !input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      const formData = new FormData();
+      formData.append('media', file);
+
+      showToast(`📸 Enviando foto (${file.name || 'imagem'})...`);
+
+      try {
+        const res = await fetch('/api/terminal/upload-media', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (res.ok && data.path) {
+          const realtimeInput = document.getElementById('term-realtime-input');
+          if (realtimeInput) {
+            const current = realtimeInput.value.trim();
+            // Se já tiver comando (ex: "claude "), anexa o path. Se não, coloca o path com espaço
+            realtimeInput.value = current ? `${current} "${data.path}" ` : `"${data.path}" `;
+            handleRealtimeTerminalInput(realtimeInput);
+            realtimeInput.focus();
+          } else {
+            sendMobileTerminalKey(`"${data.path}" `);
+          }
+          showToast(`📸 Foto salva! Caminho colado para a IA/terminal: ${data.name} 🟢`);
+        } else {
+          showToast(`❌ Falha ao enviar foto: ${data.error || 'Erro no servidor'}`);
+        }
+      } catch (err) {
+        showToast('❌ Erro de conexão ao enviar imagem.');
+      }
+    }
+    window.handleTerminalMediaUpload = handleTerminalMediaUpload;
+
+    // 🎙️ Ditado por Voz para o Terminal com Painel Ativo de Gravação, Timer, Pausar/Continuar e Excluir
+    let voiceTimerInterval = null;
+    let voiceElapsedSeconds = 0;
+    let currentVoiceTranscript = '';
+    let voiceBaseTranscript = '';
+    let isSpeechPaused = false;
+
+    function formatVoiceTime(totalSec) {
+      const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+      const s = (totalSec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function showVoiceRecordingUI(isResume = false) {
+      const pill = document.getElementById('term-mobile-pill-wrapper');
+      const voiceBar = document.getElementById('term-voice-recording-bar');
+      const timerEl = document.getElementById('term-voice-timer');
+      const previewEl = document.getElementById('term-voice-preview');
+      const dotContainer = document.getElementById('term-voice-dot-container');
+      const stateBadge = document.getElementById('term-voice-state-badge');
+      const btnToggle = document.getElementById('btn-voice-pause-resume');
+
+      if (pill) pill.classList.add('hidden');
+      if (voiceBar) {
+        voiceBar.classList.remove('hidden');
+        voiceBar.className = 'w-full rounded-2xl bg-[#1a0e14] border border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.25)] px-3.5 py-2 flex items-center justify-between gap-2.5 transition-all animate-in fade-in duration-200';
+      }
+
+      if (dotContainer) {
+        dotContainer.innerHTML = `
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+        `;
+      }
+      if (stateBadge) stateBadge.classList.add('hidden');
+      if (timerEl) {
+        timerEl.className = 'font-mono text-xs font-bold text-rose-400';
+        timerEl.innerText = formatVoiceTime(voiceElapsedSeconds);
+      }
+      if (btnToggle) {
+        btnToggle.className = 'p-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40 transition cursor-pointer active:scale-95 flex items-center justify-center';
+        btnToggle.title = 'Pausar Gravação';
+        btnToggle.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i>';
+      }
+
+      if (!isResume) {
+        voiceElapsedSeconds = 0;
+        currentVoiceTranscript = '';
+        voiceBaseTranscript = '';
+        if (previewEl) previewEl.innerText = 'Ouvindo... Fale seu comando';
+      } else {
+        if (previewEl && currentVoiceTranscript) {
+          previewEl.innerText = currentVoiceTranscript;
+        }
+      }
+
+      if (voiceTimerInterval) clearInterval(voiceTimerInterval);
+      voiceTimerInterval = setInterval(() => {
+        voiceElapsedSeconds++;
+        if (timerEl) timerEl.innerText = formatVoiceTime(voiceElapsedSeconds);
+      }, 1000);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setVoicePausedUI() {
+      const voiceBar = document.getElementById('term-voice-recording-bar');
+      const timerEl = document.getElementById('term-voice-timer');
+      const dotContainer = document.getElementById('term-voice-dot-container');
+      const stateBadge = document.getElementById('term-voice-state-badge');
+      const btnToggle = document.getElementById('btn-voice-pause-resume');
+
+      if (voiceTimerInterval) {
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = null;
+      }
+
+      if (voiceBar) {
+        voiceBar.className = 'w-full rounded-2xl bg-[#1a140d] border border-amber-500/60 shadow-[0_0_20px_rgba(245,158,11,0.22)] px-3.5 py-2 flex items-center justify-between gap-2.5 transition-all animate-in fade-in duration-150';
+      }
+      if (dotContainer) {
+        dotContainer.innerHTML = '<span class="relative inline-flex rounded-full h-3 w-3 bg-amber-400"></span>';
+      }
+      if (stateBadge) stateBadge.classList.remove('hidden');
+      if (timerEl) {
+        timerEl.className = 'font-mono text-xs font-bold text-amber-400';
+      }
+      if (btnToggle) {
+        btnToggle.className = 'p-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 transition cursor-pointer active:scale-95 flex items-center justify-center';
+        btnToggle.title = 'Continuar / Retomar Gravação';
+        btnToggle.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i>';
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function hideVoiceRecordingUI() {
+      const pill = document.getElementById('term-mobile-pill-wrapper');
+      const voiceBar = document.getElementById('term-voice-recording-bar');
+
+      if (voiceTimerInterval) {
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = null;
+      }
+      if (voiceBar) voiceBar.classList.add('hidden');
+      if (pill) pill.classList.remove('hidden');
+
+      const micBtn = document.getElementById('btn-term-mic');
+      if (micBtn) micBtn.classList.remove('text-rose-400', 'bg-rose-500/20', 'animate-pulse');
+    }
+
+    function toggleSpeechRecognition() {
+      if (isSpeechRecording || isSpeechPaused) {
+        togglePauseResumeVoice();
+        return;
+      }
+      startSpeechEngine(false);
+    }
+    window.toggleSpeechRecognition = toggleSpeechRecognition;
+
+    function startSpeechEngine(isResume = false) {
+      isSpeechRecording = true;
+      isSpeechPaused = false;
+
+      // 1. Abre a interface de gravação IMEDIATAMENTE no clique (Latência Zero para o usuário)
+      showVoiceRecordingUI(isResume);
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      // 2. Se a Web Speech API estiver disponível, inicia transcrição pt-BR em tempo real
+      if (SpeechRecognition) {
+        try {
+          if (speechRecognitionInstance) {
+            try { speechRecognitionInstance.abort(); } catch (e) {}
+          }
+          speechRecognitionInstance = new SpeechRecognition();
+          speechRecognitionInstance.lang = 'pt-BR';
+          speechRecognitionInstance.continuous = true;
+          speechRecognitionInstance.interimResults = true;
+
+          speechRecognitionInstance.onstart = () => {
+            showToast(isResume ? '🔴 Gravação retomada!' : '🔴 Gravando voz... Fale seu comando.');
+          };
+
+          speechRecognitionInstance.onresult = (event) => {
+            let chunk = '';
+            for (let i = 0; i < event.results.length; i++) {
+              chunk += event.results[i][0].transcript;
+            }
+            currentVoiceTranscript = (voiceBaseTranscript ? voiceBaseTranscript + ' ' : '') + chunk.trim();
+
+            const previewEl = document.getElementById('term-voice-preview');
+            if (previewEl) {
+              previewEl.innerText = currentVoiceTranscript || 'Ouvindo... Fale seu comando';
+            }
+
+            const input = document.getElementById('term-realtime-input');
+            if (input) {
+              input.value = currentVoiceTranscript;
+              handleRealtimeTerminalInput(input);
+            }
+          };
+
+          speechRecognitionInstance.onerror = (e) => {
+            if (isSpeechPaused) return; // Erro ignorado se já pausado intencionalmente
+            if (e.error === 'not-allowed') {
+              showToast('⚠️ Permissão de microfone negada no navegador móvel.');
+              const previewEl = document.getElementById('term-voice-preview');
+              if (previewEl) previewEl.innerText = 'Permissão negada. Use a tecla de microfone do teclado.';
+            } else if (e.error !== 'no-speech') {
+              const previewEl = document.getElementById('term-voice-preview');
+              if (previewEl && !currentVoiceTranscript) {
+                previewEl.innerText = 'Ouvindo... Fale seu comando';
+              }
+            }
+          };
+
+          speechRecognitionInstance.onend = () => {
+            if (isSpeechRecording && !isSpeechPaused) {
+              // Se o motor parar por silêncio natural, pausa mantendo a barra aberta
+              pauseVoiceRecording();
+            }
+          };
+
+          speechRecognitionInstance.start();
+        } catch (err) {
+          console.warn('[NEXUS VOICE] Falha ao iniciar SpeechRecognition:', err);
+          showToast('🎙️ Gravando áudio...');
+        }
+      } else {
+        // Fallback para navegadores sem Web Speech API nativa
+        showToast('🎙️ Gravando... (Você também pode usar a tecla de voz do teclado)');
+        const previewEl = document.getElementById('term-voice-preview');
+        if (previewEl) {
+          previewEl.innerText = 'Gravando... Toque em Enviar quando terminar';
+        }
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          navigator.mediaDevices.getUserMedia({ audio: true }).catch(err => {
+            console.warn('[NEXUS VOICE] Falha no microfone do navegador:', err);
+          });
+        }
+      }
+    }
+
+    // ⏸️ / ▶ Alternar entre Pausar e Continuar Gravação (A barra NUNCA some ao pausar)
+    function togglePauseResumeVoice() {
+      if (isSpeechRecording && !isSpeechPaused) {
+        pauseVoiceRecording();
+      } else {
+        resumeVoiceRecording();
+      }
+    }
+    window.togglePauseResumeVoice = togglePauseResumeVoice;
+
+    function pauseVoiceRecording() {
+      isSpeechRecording = false;
+      isSpeechPaused = true;
+      if (speechRecognitionInstance) {
+        try { speechRecognitionInstance.stop(); } catch (e) {}
+      }
+      voiceBaseTranscript = currentVoiceTranscript.trim();
+      setVoicePausedUI();
+      showToast('⏸️ Gravação pausada. Você pode continuar, excluir ou enviar.');
+    }
+    window.pauseVoiceRecording = pauseVoiceRecording;
+
+    function resumeVoiceRecording() {
+      startSpeechEngine(true);
+    }
+    window.resumeVoiceRecording = resumeVoiceRecording;
+
+    // 🗑️ Cancelar Gravação e Excluir Áudio
+    function cancelVoiceRecording() {
+      isSpeechRecording = false;
+      isSpeechPaused = false;
+      if (speechRecognitionInstance) {
+        try { speechRecognitionInstance.abort(); } catch (e) {}
+      }
+      currentVoiceTranscript = '';
+      voiceBaseTranscript = '';
+      hideVoiceRecordingUI();
+
+      const input = document.getElementById('term-realtime-input');
+      if (input) {
+        input.value = '';
+        handleRealtimeTerminalInput(input);
+      }
+      showToast('🗑️ Gravação cancelada e áudio excluído!');
+    }
+    window.cancelVoiceRecording = cancelVoiceRecording;
+
+    // 🚀 Concluir Gravação e Enviar Imediatamente ao Terminal
+    function sendVoiceRecording() {
+      isSpeechRecording = false;
+      isSpeechPaused = false;
+      if (speechRecognitionInstance) {
+        try { speechRecognitionInstance.stop(); } catch (e) {}
+      }
+
+      const cmd = currentVoiceTranscript.trim();
+      currentVoiceTranscript = '';
+      voiceBaseTranscript = '';
+      hideVoiceRecordingUI();
+
+      const input = document.getElementById('term-realtime-input');
+      if (input) {
+        input.value = '';
+        handleRealtimeTerminalInput(input);
+      }
+
+      if (cmd.length > 0) {
+        sendTerminalCommand(cmd + '\r');
+        showToast(`🚀 Comando de voz enviado: "${cmd}"`);
+      } else {
+        sendMobileTerminalKey('\r');
+      }
+    }
+    window.sendVoiceRecording = sendVoiceRecording;
+
+    function submitMobileTerminalInput() {
+      const input = document.getElementById('term-realtime-input');
+      if (input) submitRealtimeTerminalInput();
+    }
+    window.submitMobileTerminalInput = submitMobileTerminalInput;
 
     // Abre a Página Dedicada do Agente
     function openAgentPage(agentKey, pushHistory = true) {

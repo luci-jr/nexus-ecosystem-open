@@ -125,8 +125,8 @@
       }
       if (senderInput) {
         if (isAuth) {
-          if (!senderInput.value) senderInput.value = '5511999990000';
-          senderInput.placeholder = '5511999990000 (Dono Autorizado)';
+          if (!senderInput.value) senderInput.value = '559182687350';
+          senderInput.placeholder = '559182687350 (Dono Autorizado)';
           senderInput.disabled = false;
         } else {
           senderInput.value = '';

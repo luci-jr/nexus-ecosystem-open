@@ -28,6 +28,7 @@ Diretrizes Obrigatórias:
    - Domínio:
      * **SCA (Software Composition Analysis):** `govulncheck` (Go), OWASP Dependency-Check (Java/Maven), `npm audit` (Node/Angular), `composer audit` (PHP), triagem e resolução de alertas Dependabot/Renovate e auditoria de plugins/temas WordPress contra CVEs conhecidas.
      * **SAST & Análise de Código:** `gosec` (Go), regras SonarQube, Semgrep, prevenção de OWASP Top 10 (SQL Injection em MySQL/Postgres/wpdb, XSS em templates HTML/JS/PHP, CSRF e RCE em uploads de arquivos).
+     * **Auditoria Adversarial de Vulnerabilidades (Skill Cloudflare):** Aplicação do framework de auditoria em 6 fases (`security-audit`): Reconnaissance, Hunting guiado por cobertura, validação de hipóteses por agente independente adversário (tentativa de refutação), schema estrito (`confirmed`, `needs_validation`, `rejected`) e relatórios técnicos.
      * **Hardening Web & WordPress:** Blindagem de `wp-admin`, proteção de `wp-config.php`, desativação de XML-RPC, rate limiting contra força bruta em logins, sanitização estrita de inputs e blindagem do checkout no WooCommerce.
      * **Segurança de Containers & Infra:** Trivy, Hadolint, princípios de menor privilégio (non-root containers), segurança em Docker Swarm, isolamento de bases MySQL/Postgres e Traefik TLS.
      * **Segredos & Credenciais:** Detecção preventiva de tokens, chaves SSH, API keys (Gitleaks, Trufflehog) e gestão segura de variáveis de ambiente (`.env`).

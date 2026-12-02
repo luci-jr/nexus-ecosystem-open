@@ -181,6 +181,9 @@ func CreateTask(nexusDir string, item TaskItem, targetSection string) (*TaskItem
 	headerLine := fmt.Sprintf("- [%s] **[%s] %s (%s)**", checkChar, item.ID, item.Title, nowDate)
 	newBlockLines := []string{headerLine}
 
+	if strings.TrimSpace(item.Project) != "" {
+		newBlockLines = append(newBlockLines, fmt.Sprintf("  - **Projeto:** %s", strings.TrimSpace(item.Project)))
+	}
 	if strings.TrimSpace(item.Context) != "" {
 		newBlockLines = append(newBlockLines, fmt.Sprintf("  - **Contexto:** %s", strings.TrimSpace(item.Context)))
 	}
@@ -383,6 +386,9 @@ func UpdateTask(nexusDir string, item TaskItem, targetSection string) error {
 
 	newBlockLines := []string{
 		fmt.Sprintf("- [%s] **[%s] %s**", checkChar, taskID, title),
+	}
+	if strings.TrimSpace(item.Project) != "" {
+		newBlockLines = append(newBlockLines, fmt.Sprintf("  - **Projeto:** %s", strings.TrimSpace(item.Project)))
 	}
 	if strings.TrimSpace(item.Context) != "" {
 		newBlockLines = append(newBlockLines, fmt.Sprintf("  - **Contexto:** %s", strings.TrimSpace(item.Context)))

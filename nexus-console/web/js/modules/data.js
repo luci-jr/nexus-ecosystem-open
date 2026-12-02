@@ -433,14 +433,227 @@
       return headers;
     }
 
+    let activeKanbanProject = localStorage.getItem('nexus_kanban_project') || 'GENERAL';
+    let projectsMenuCloseTimer = null;
+
+    const GENERAL_PROJECTS = new Set(['Geral', 'Nexus Ecosystem', 'Infra & Cloud']);
+
+    function getTaskProject(t) {
+      return (t && t.project && t.project.trim()) ? t.project.trim() : 'Geral';
+    }
+
+    function isGeneralProject(proj) {
+      return GENERAL_PROJECTS.has(proj);
+    }
+
+    function filterTasksByActiveProject(items) {
+      if (!items) return [];
+      if (activeKanbanProject === 'ALL') return items;
+      if (activeKanbanProject === 'GENERAL') {
+        return items.filter(t => isGeneralProject(getTaskProject(t)));
+      }
+      return items.filter(t => getTaskProject(t) === activeKanbanProject);
+    }
+
+    function getAllTasksFlat() {
+      return [
+        ...(lastTasksData.backlog || []),
+        ...(lastTasksData.todo || []),
+        ...(lastTasksData.in_progress || []),
+        ...(lastTasksData.homologacao || []),
+        ...(lastTasksData.done || []),
+        ...(lastTasksData.archived || [])
+      ];
+    }
+
+    function openProjectsMenu() {
+      if (projectsMenuCloseTimer) {
+        clearTimeout(projectsMenuCloseTimer);
+        projectsMenuCloseTimer = null;
+      }
+      const menu = document.getElementById('kanban-projects-menu');
+      if (menu) menu.classList.remove('hidden');
+    }
+    window.openProjectsMenu = openProjectsMenu;
+
+    function cancelCloseProjectsMenu() {
+      if (projectsMenuCloseTimer) {
+        clearTimeout(projectsMenuCloseTimer);
+        projectsMenuCloseTimer = null;
+      }
+    }
+    window.cancelCloseProjectsMenu = cancelCloseProjectsMenu;
+
+    function scheduleCloseProjectsMenu() {
+      cancelCloseProjectsMenu();
+      projectsMenuCloseTimer = setTimeout(() => {
+        const menu = document.getElementById('kanban-projects-menu');
+        if (menu) menu.classList.add('hidden');
+      }, 180);
+    }
+    window.scheduleCloseProjectsMenu = scheduleCloseProjectsMenu;
+
+    function toggleProjectsMenu(event) {
+      if (event) event.stopPropagation();
+      cancelCloseProjectsMenu();
+      const menu = document.getElementById('kanban-projects-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+    window.toggleProjectsMenu = toggleProjectsMenu;
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('projects-dropdown-wrapper');
+      const menu = document.getElementById('kanban-projects-menu');
+      if (wrapper && menu && !wrapper.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function renderProjectTabs() {
+      const container = document.getElementById('kanban-projects-tabs');
+      if (!container) return;
+
+      const allTasks = getAllTasksFlat();
+      const doneSet = new Set((lastTasksData.done || []).map(t => t.id));
+      const stats = {};
+      let generalTotal = 0;
+      let generalDone = 0;
+
+      allTasks.forEach(t => {
+        const proj = getTaskProject(t);
+        if (!stats[proj]) stats[proj] = { total: 0, done: 0 };
+        stats[proj].total += 1;
+        if (doneSet.has(t.id) || t.completed) stats[proj].done += 1;
+
+        if (isGeneralProject(proj)) {
+          generalTotal += 1;
+          if (doneSet.has(t.id) || t.completed) generalDone += 1;
+        }
+      });
+
+      const dedicatedProjects = Object.keys(stats)
+        .filter(p => !isGeneralProject(p))
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      const allProjectsList = Object.keys(stats).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      if (activeKanbanProject !== 'ALL' && activeKanbanProject !== 'GENERAL' && !stats[activeKanbanProject]) {
+        activeKanbanProject = 'GENERAL';
+        localStorage.setItem('nexus_kanban_project', 'GENERAL');
+      }
+
+      const datalist = document.getElementById('kanban-project-suggestions');
+      if (datalist) {
+        datalist.innerHTML = allProjectsList.map(p => `<option value="${p.replace(/"/g, '&quot;')}">`).join('');
+      }
+
+      const labelEl = document.getElementById('label-active-project');
+      const btnEl = document.getElementById('btn-projects-dropdown');
+      if (labelEl) {
+        if (activeKanbanProject === 'GENERAL') labelEl.textContent = 'Projetos: Geral';
+        else if (activeKanbanProject === 'ALL') labelEl.textContent = 'Projetos: Todos';
+        else labelEl.textContent = activeKanbanProject;
+      }
+      if (btnEl) {
+        if (activeKanbanProject !== 'GENERAL' && activeKanbanProject !== 'ALL') {
+          btnEl.className = 'btn-action text-xs cursor-pointer flex items-center gap-1.5 transition-all font-bold bg-[#ff914d]/15 border-[#ff914d] text-[#ff914d] shadow-xs';
+        } else {
+          btnEl.className = 'btn-action text-xs cursor-pointer flex items-center gap-1.5 transition-all font-semibold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 hover:border-[#ff914d]';
+        }
+      }
+
+      const countBadge = document.getElementById('projects-menu-count');
+      if (countBadge) countBadge.textContent = `${dedicatedProjects.length} ativos`;
+
+      const makeItem = (key, icon, label, total, done) => {
+        const isActive = activeKanbanProject === key;
+        const safeKey = key.replace(/'/g, "\\'");
+        const activeCls = 'bg-[#ff914d]/15 text-[#ff914d] font-bold';
+        const inactiveCls = 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium';
+        const progress = total > 0 ? `${done}/${total}` : '0';
+        return `<button type="button" onclick="selectKanbanProject('${safeKey}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs transition cursor-pointer ${isActive ? activeCls : inactiveCls}">
+          <span class="flex items-center gap-2 truncate">
+            <span>${icon}</span>
+            <span class="truncate">${label}</span>
+          </span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] font-mono text-slate-400 dark:text-slate-500" title="Concluídas / Total">${progress}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono ${isActive ? 'bg-[#ff914d] text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${total}</span>
+          </span>
+        </button>`;
+      };
+
+      let html = makeItem('GENERAL', '🌐', 'Âmbito Geral (Livres)', generalTotal, generalDone);
+      html += makeItem('ALL', '📋', 'Todos os Quadros', allTasks.length, allTasks.filter(t => doneSet.has(t.id) || t.completed).length);
+
+      if (dedicatedProjects.length > 0) {
+        html += `<div class="my-1 border-t border-slate-100 dark:border-slate-800/80"></div>`;
+        dedicatedProjects.forEach(p => {
+          const icon = p.toLowerCase().includes('mesa') ? '🍽️' : p.toLowerCase().includes('egua') || p.toLowerCase().includes('égua') ? '🎮' : p.toLowerCase().includes('sama') ? '🏢' : '📁';
+          html += makeItem(p, icon, p, stats[p].total, stats[p].done);
+        });
+      }
+      container.innerHTML = html;
+    }
+
+    function selectKanbanProject(proj) {
+      activeKanbanProject = proj || 'GENERAL';
+      localStorage.setItem('nexus_kanban_project', activeKanbanProject);
+      const menu = document.getElementById('kanban-projects-menu');
+      if (menu) menu.classList.add('hidden');
+      renderProjectTabs();
+      updateKanbanBadges();
+      const searchInput = document.getElementById('kanban-search');
+      const isSearching = !!(searchInput && searchInput.value.trim());
+      if (isSearching) {
+        filterKanbanTasks();
+      } else {
+        renderAllColumns(false);
+        const statusEl = document.getElementById('kanban-filter-status');
+        if (statusEl) {
+          const filteredTotal = filterTasksByActiveProject(getAllTasksFlat()).length;
+          if (activeKanbanProject === 'ALL') statusEl.textContent = `${filteredTotal} tarefas totais`;
+          else if (activeKanbanProject === 'GENERAL') statusEl.textContent = `${filteredTotal} tarefas gerais`;
+          else statusEl.textContent = `${filteredTotal} tarefas em ${activeKanbanProject}`;
+        }
+      }
+    }
+    window.selectKanbanProject = selectKanbanProject;
+
+    async function syncKanbanToTrello() {
+      const btn = document.getElementById('btn-sync-trello');
+      const icon = document.getElementById('icon-sync-trello');
+      const targetProj = (activeKanbanProject === 'ALL' || activeKanbanProject === 'GENERAL') ? 'MesaChef' : activeKanbanProject;
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        const res = await fetch('/api/trello/sync', {
+          method: 'POST',
+          headers: getTaskAuthHeaders(),
+          body: JSON.stringify({ project: targetProj })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Falha ao sincronizar com Trello');
+        const r = data.result || {};
+        showToast(`Trello (${r.project || targetProj}): ${r.created || 0} criados, ${r.updated || 0} atualizados!`);
+      } catch (err) {
+        showToast('Erro Trello: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+    window.syncKanbanToTrello = syncKanbanToTrello;
+
     function updateKanbanBadges() {
-      const backlogCount = (lastTasksData.backlog || []).length;
-      const todoCount = (lastTasksData.todo || []).length;
-      const inProgCount = (lastTasksData.in_progress || []).length;
-      const homoCount = (lastTasksData.homologacao || []).length;
-      const doneCount = (lastTasksData.done || []).length;
-      const archivedCount = (lastTasksData.archived || []).length;
+      const backlogCount = filterTasksByActiveProject(lastTasksData.backlog).length;
+      const todoCount = filterTasksByActiveProject(lastTasksData.todo).length;
+      const inProgCount = filterTasksByActiveProject(lastTasksData.in_progress).length;
+      const homoCount = filterTasksByActiveProject(lastTasksData.homologacao).length;
+      const doneCount = filterTasksByActiveProject(lastTasksData.done).length;
+      const archivedCount = filterTasksByActiveProject(lastTasksData.archived).length;
       const total = backlogCount + todoCount + inProgCount + homoCount + doneCount + archivedCount;
+      const globalTotal = getAllTasksFlat().length;
 
       const bBacklog = document.getElementById('badge-backlog');
       if (bBacklog) bBacklog.innerText = backlogCount;
@@ -455,43 +668,210 @@
       const bArchived = document.getElementById('badge-archived');
       if (bArchived) bArchived.innerText = archivedCount;
       const tCount = document.getElementById('task-count');
-      if (tCount) tCount.innerText = total;
+      if (tCount) tCount.innerText = globalTotal;
       const hcTasks = document.getElementById('home-card-tasks');
-      if (hcTasks) hcTasks.innerText = total + ' Tarefas';
+      if (hcTasks) hcTasks.innerText = globalTotal + ' Tarefas';
     }
+
+    function getResponsibleAvatar(resp) {
+      const r = (resp || '').replace('@', '').trim().toLowerCase();
+      if (!r) return '';
+      const map = {
+        lucy: { init: 'LY', bg: 'bg-amber-500 text-white' },
+        backend: { init: 'BK', bg: 'bg-sky-600 text-white' },
+        frontend: { init: 'FE', bg: 'bg-purple-600 text-white' },
+        sysops: { init: 'SO', bg: 'bg-emerald-600 text-white' },
+        qa: { init: 'QA', bg: 'bg-pink-600 text-white' },
+        secops: { init: 'SC', bg: 'bg-rose-600 text-white' },
+      };
+      const cfg = map[r] || { init: r.slice(0, 2).toUpperCase(), bg: 'bg-slate-600 text-white' };
+      return `<span class="w-5 h-5 rounded-full ${cfg.bg} text-[9px] font-bold flex items-center justify-center shrink-0 shadow-xs" title="${resp}">${cfg.init}</span>`;
+    }
+
+    function getProjectCoverCardHTML() {
+      if (activeKanbanProject === 'ALL') return '';
+      const all = filterTasksByActiveProject(getAllTasksFlat());
+      const doneCount = all.filter(t => t.completed).length;
+      const pct = all.length > 0 ? Math.round((doneCount / all.length) * 100) : 0;
+
+      let coverImg = '/assets/logo_retro_option_d.png';
+      let title = 'Nexus Ecosystem — Âmbito Geral';
+      let subtitle = 'Go 1.22+ • MCP • Swarm • IA';
+      let badgeText = `${doneCount}/${all.length} concluídas`;
+      let bgClass = 'bg-slate-950';
+
+      if (activeKanbanProject === 'MesaChef') {
+        coverImg = '/assets/projects/mesachef.png';
+        title = 'Project Context — MesaChef';
+        subtitle = 'Go 1.22+ • Angular 22 • SQLite WAL';
+        bgClass = 'bg-[#0e141b]';
+      } else if (activeKanbanProject !== 'GENERAL') {
+        title = `Project Context — ${activeKanbanProject}`;
+        subtitle = 'Quadro dedicado do projeto';
+      }
+
+      return `
+        <div onclick="openProjectContextModal()" class="glass-card rounded-xl overflow-hidden border border-[#ff914d]/30 hover:border-[#ff914d] shadow-sm mb-2 cursor-pointer transition group">
+          <div class="w-full h-24 ${bgClass} flex items-center justify-center p-3 border-b border-slate-800/70">
+            <img src="${coverImg}" alt="${title}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'" />
+          </div>
+          <div class="p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-block w-8 h-1.5 rounded-full bg-[#ff914d]"></span>
+              <span class="text-[10px] font-mono text-slate-400">${pct}%</span>
+            </div>
+            <p class="text-xs font-bold text-slate-900 dark:text-white flex items-center justify-between gap-1.5 group-hover:text-[#ff914d] transition">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                <span class="truncate">${title}</span>
+              </span>
+              <span class="text-[10px] text-slate-400 group-hover:text-[#ff914d] shrink-0">Abrir ↗</span>
+            </p>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1">
+                <i data-lucide="clock" class="w-3 h-3"></i> ${badgeText}
+              </span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">${subtitle}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#ff914d] to-emerald-500 transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openProjectContextModal() {
+      const existing = document.getElementById('modal-project-context');
+      if (existing) existing.remove();
+
+      const all = filterTasksByActiveProject(getAllTasksFlat());
+      const doneCount = all.filter(t => t.completed).length;
+      const pct = all.length > 0 ? Math.round((doneCount / all.length) * 100) : 0;
+
+      const projName = activeKanbanProject === 'GENERAL' ? 'Nexus Ecosystem (Âmbito Geral)' : activeKanbanProject;
+      const coverImg = activeKanbanProject === 'MesaChef' ? '/assets/projects/mesachef.png' : '/assets/logo_retro_option_d.png';
+      const stack = activeKanbanProject === 'MesaChef'
+        ? 'Go 1.22+ • Angular 22 LTS • SQLite WAL (100% Offline-First)'
+        : 'Go 1.22+ • MCP • Swarm • Nexus Vault';
+
+      const cols = [
+        { key: 'done', label: '✅ Concluídas', items: filterTasksByActiveProject(lastTasksData.done), color: 'text-emerald-400' },
+        { key: 'in_progress', label: '🚀 Em Andamento', items: filterTasksByActiveProject(lastTasksData.in_progress), color: 'text-amber-400' },
+        { key: 'homologacao', label: '🔬 Homologação', items: filterTasksByActiveProject(lastTasksData.homologacao), color: 'text-purple-400' },
+        { key: 'todo', label: '📋 A Fazer', items: filterTasksByActiveProject(lastTasksData.todo), color: 'text-cyan-400' },
+        { key: 'backlog', label: '📌 Backlog', items: filterTasksByActiveProject(lastTasksData.backlog), color: 'text-blue-400' },
+        { key: 'archived', label: '🗄️ Arquivado', items: filterTasksByActiveProject(lastTasksData.archived), color: 'text-slate-400' },
+      ];
+
+      const listHtml = cols.map(c => {
+        if (!c.items || c.items.length === 0) return '';
+        const rows = c.items.map(t => {
+          const safeId = (t.id || '').replace(/'/g, "\\'");
+          return `
+            <div class="w-full px-3 py-2 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-[#ff914d]/60 transition flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskStatus('${safeId}', this); setTimeout(() => openProjectContextModal(), 350)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer shrink-0" title="Concluir / Reabrir" />
+                <button type="button" onclick="document.getElementById('modal-project-context').remove(); openTaskDetailModal('${safeId}')" class="text-xs text-slate-200 hover:text-[#ff914d] truncate text-left cursor-pointer flex-1">${t.title}</button>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-mono text-slate-500 hidden sm:inline">${t.id}</span>
+                <button type="button" onclick="document.getElementById('modal-project-context').remove(); openEditTaskModal('${safeId}')" class="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-[#ff914d] cursor-pointer" title="Editar">✏️</button>
+                <button type="button" onclick="document.getElementById('modal-project-context').remove(); deleteTaskPrompt('${safeId}')" class="p-1 rounded hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer" title="Excluir">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `<div class="space-y-1.5"><p class="text-[11px] font-bold ${c.color}">${c.label} (${c.items.length})</p><div class="space-y-1">${rows}</div></div>`;
+      }).join('');
+
+      const modal = document.createElement('div');
+      modal.id = 'modal-project-context';
+      modal.className = 'fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4';
+      modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+      modal.innerHTML = `
+        <div class="glass-card max-w-2xl w-full rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-900 text-slate-100 flex flex-col max-h-[85vh]">
+          <div class="h-28 bg-[#0e141b] flex items-center justify-center p-4 border-b border-slate-800 relative">
+            <img src="${coverImg}" alt="${projName}" class="max-h-full max-w-full object-contain" />
+            <button type="button" onclick="document.getElementById('modal-project-context').remove()" class="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white cursor-pointer">✕</button>
+          </div>
+          <div class="p-5 space-y-4 overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-base font-bold text-white">${projName}</h3>
+                <p class="text-xs font-mono text-slate-400">${stack}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="document.getElementById('modal-project-context').remove(); openNewTaskModal('todo')" class="px-2.5 py-1.5 rounded-lg bg-[#ff914d] hover:brightness-110 text-white text-xs font-bold cursor-pointer">+ Nova Tarefa</button>
+                <button type="button" onclick="syncKanbanToTrello()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold cursor-pointer">Trello ↻</button>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold shrink-0">${doneCount}/${all.length} (${pct}%)</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#ff914d] to-emerald-500" style="width:${pct}%"></div>
+            </div>
+            <div class="space-y-3">${listHtml || '<p class="text-xs text-slate-400 italic">Nenhuma tarefa cadastrada neste projeto.</p>'}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    window.openProjectContextModal = openProjectContextModal;
 
     const renderTaskCard = (t, accent, colKey) => {
       const safeTitle = (t.title || '').replace(/"/g, '&quot;');
       const safeId = (t.id || 'TASK').replace(/"/g, '&quot;');
-      const searchData = `${safeTitle} ${safeId} ${t.context || ''}`.toLowerCase();
+      const project = getTaskProject(t);
+      const searchData = `${safeTitle} ${safeId} ${project} ${t.context || ''}`.toLowerCase();
+      const accentBarColors = {
+        blue: 'bg-blue-500',
+        cyan: 'bg-cyan-500',
+        amber: 'bg-amber-500',
+        purple: 'bg-purple-500',
+        slate: 'bg-slate-500'
+      };
+      const barCls = accentBarColors[accent] || 'bg-[#ff914d]';
+      const avatarHtml = getResponsibleAvatar(t.responsible);
+      const projectBadge = (activeKanbanProject === 'ALL' || activeKanbanProject === 'GENERAL')
+        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#ff914d]/15 text-[#ff914d] text-[10px] font-semibold border border-[#ff914d]/25">${project}</span>`
+        : '';
+      const coverHtml = t.cover_url
+        ? `<div class="w-full h-24 rounded-lg overflow-hidden border border-slate-200/60 dark:border-slate-800/80 bg-slate-950 cursor-pointer" onclick="openTaskDetailModal('${safeId}')"><img src="${t.cover_url}" alt="${safeTitle}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" /></div>`
+        : '';
       return `
-        <div class="glass-card p-3 rounded-xl space-y-1.5 transition hover:border-[#ff914d]/70 dark:hover:border-[#ff914d]/70 kanban-task-card cursor-grab active:cursor-grabbing group relative select-none"
+        <div class="glass-card p-3 rounded-xl space-y-2 transition hover:border-[#ff914d]/70 dark:hover:border-[#ff914d]/70 kanban-task-card cursor-grab active:cursor-grabbing group relative select-none"
              draggable="true"
              data-task-id="${safeId}"
              data-column="${colKey}"
              ondragstart="onTaskDragStart(event, '${safeId}', '${colKey}')"
              ondragend="onTaskDragEnd(event)"
              data-search="${searchData}">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <input type="checkbox" onchange="toggleTaskStatus('${safeId}', this)" ${t.completed ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-500" title="Alternar conclusão da tarefa" onclick="event.stopPropagation()" />
-              <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">${safeId}</span>
-            </div>
+          ${coverHtml}
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <span class="text-[10px] text-slate-500 font-mono">${t.responsible || ''}</span>
+              <span class="inline-block w-7 h-1.5 rounded-full ${barCls}"></span>
+              ${projectBadge}
+            </div>
+            <div class="flex items-center gap-1">
               <button onclick="event.stopPropagation(); openEditTaskModal('${safeId}')" class="p-1 rounded-md opacity-0 group-hover:opacity-100 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-[#ff914d] transition cursor-pointer" title="Editar Tarefa">
-                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <i data-lucide="edit-3" class="w-3 h-3"></i>
               </button>
               <button onclick="event.stopPropagation(); deleteTaskPrompt('${safeId}')" class="p-1 rounded-md opacity-0 group-hover:opacity-100 hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 transition cursor-pointer" title="Excluir Tarefa">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
               </button>
             </div>
           </div>
-          <p class="text-xs font-semibold text-slate-900 dark:text-slate-200 leading-snug cursor-pointer hover:text-[#ff914d] transition flex items-center justify-between" onclick="openTaskDetailModal('${safeId}')">
-            <span>${t.title}</span>
-            <span class="text-[10px] text-slate-400 group-hover:text-[#ff914d] transition shrink-0 ml-1">Abrir ↗</span>
-          </p>
+          <div class="flex items-start gap-2 cursor-pointer" onclick="openTaskDetailModal('${safeId}')">
+            <input type="checkbox" onchange="toggleTaskStatus('${safeId}', this)" ${t.completed ? 'checked' : ''} class="mt-0.5 w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-500 shrink-0" title="Alternar conclusão da tarefa" onclick="event.stopPropagation()" />
+            <p class="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-[#ff914d] transition">${t.title}</p>
+          </div>
           ${t.context ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 cursor-pointer hover:text-slate-300 transition" onclick="openTaskDetailModal('${safeId}')">${t.context}</p>` : ''}
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-800/80">
+            <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate" title="${safeId}">${safeId}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${avatarHtml}
+            </div>
+          </div>
         </div>
       `;
     };
@@ -499,22 +879,30 @@
     const renderDoneCard = (t) => {
       const safeTitle = (t.title || '').replace(/"/g, '&quot;');
       const safeId = (t.id || 'TASK').replace(/"/g, '&quot;');
-      const searchData = `${safeTitle} ${safeId} ${t.context || ''}`.toLowerCase();
+      const project = getTaskProject(t);
+      const searchData = `${safeTitle} ${safeId} ${project} ${t.context || ''}`.toLowerCase();
+      const avatarHtml = getResponsibleAvatar(t.responsible);
+      const coverHtml = t.cover_url
+        ? `<div class="w-full h-24 rounded-lg overflow-hidden border border-emerald-500/20 bg-slate-950 cursor-pointer" onclick="openTaskDetailModal('${safeId}')"><img src="${t.cover_url}" alt="${safeTitle}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" /></div>`
+        : '';
+      const addPrintBtn = !t.cover_url
+        ? `<button type="button" onclick="event.stopPropagation(); openTaskDetailModal('${safeId}')" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 hover:bg-emerald-500/15 text-[10px] font-mono text-slate-500 hover:text-emerald-400 transition cursor-pointer flex items-center gap-1" title="Anexar print de comprovação"><i data-lucide="image-plus" class="w-3 h-3"></i> Print</button>`
+        : '';
       return `
-        <div class="glass-card p-2.5 rounded-xl space-y-1 hover:border-emerald-500/40 transition kanban-task-card cursor-grab active:cursor-grabbing group relative select-none"
+        <div class="glass-card p-2.5 rounded-xl space-y-1.5 hover:border-emerald-500/40 transition kanban-task-card cursor-grab active:cursor-grabbing group relative select-none"
              draggable="true"
              data-task-id="${safeId}"
              data-column="done"
              ondragstart="onTaskDragStart(event, '${safeId}', 'done')"
              ondragend="onTaskDragEnd(event)"
              data-search="${searchData}">
+          ${coverHtml}
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" onchange="toggleTaskStatus('${safeId}', this)" ${t.completed ? 'checked' : ''} class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-500 shrink-0" title="Reabrir tarefa no backlog" onclick="event.stopPropagation()" />
-              <span class="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 truncate">${safeId}</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="inline-block w-7 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono font-bold">Concluída</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 font-mono font-bold">Feita ✅</span>
+            <div class="flex items-center gap-1 shrink-0">
               <button onclick="event.stopPropagation(); openEditTaskModal('${safeId}')" class="p-1 rounded-md opacity-0 group-hover:opacity-100 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-emerald-400 transition cursor-pointer" title="Editar Tarefa">
                 <i data-lucide="edit-3" class="w-3 h-3"></i>
               </button>
@@ -523,15 +911,17 @@
               </button>
             </div>
           </div>
-          <p class="text-xs font-medium text-slate-700 dark:text-slate-300 leading-snug line-clamp-2 cursor-pointer hover:text-emerald-400 transition" onclick="openTaskDetailModal('${safeId}')">${t.title}</p>
-          ${t.context ? `
-            <details class="group mt-1 cursor-pointer">
-              <summary class="text-[10px] text-slate-500 dark:text-slate-400 font-mono hover:text-slate-700 dark:hover:text-slate-200 list-none flex items-center gap-1">
-                <span class="group-open:rotate-90 transition-transform inline-block text-[9px]">▶</span> Detalhes
-              </summary>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 pl-2 border-l-2 border-emerald-500/40 leading-relaxed">${t.context}</p>
-            </details>
-          ` : ''}
+          <div class="flex items-start gap-2 cursor-pointer" onclick="openTaskDetailModal('${safeId}')">
+            <input type="checkbox" onchange="toggleTaskStatus('${safeId}', this)" ${t.completed ? 'checked' : ''} class="mt-0.5 w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-500 shrink-0" title="Reabrir tarefa no backlog" onclick="event.stopPropagation()" />
+            <p class="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2 group-hover:text-emerald-400 transition">${t.title}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-800/70">
+            <span class="text-[10px] font-mono text-emerald-600/80 dark:text-emerald-400/80 truncate">${safeId}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${addPrintBtn}
+              ${avatarHtml}
+            </div>
+          </div>
         </div>
       `;
     };
@@ -771,6 +1161,8 @@
       document.getElementById('task-form-id').value = '';
       document.getElementById('task-form-id').disabled = false;
       document.getElementById('task-form-section').value = defaultSection;
+      const projInput = document.getElementById('task-form-project');
+      if (projInput) projInput.value = (activeKanbanProject !== 'ALL' && activeKanbanProject !== 'GENERAL') ? activeKanbanProject : '';
       document.getElementById('task-form-responsible').value = '@lucy';
       document.getElementById('task-form-context').value = '';
       document.getElementById('btn-delete-task-modal').classList.add('hidden');
@@ -800,6 +1192,8 @@
       document.getElementById('task-form-id').value = task.id || '';
       document.getElementById('task-form-id').disabled = true;
       document.getElementById('task-form-section').value = section;
+      const projInput = document.getElementById('task-form-project');
+      if (projInput) projInput.value = task.project || '';
       document.getElementById('task-form-responsible').value = task.responsible || '';
       document.getElementById('task-form-context').value = task.context || '';
       document.getElementById('btn-delete-task-modal').classList.remove('hidden');
@@ -823,6 +1217,8 @@
       const title = document.getElementById('task-form-title').value.trim();
       const id = document.getElementById('task-form-id').value.trim();
       const section = document.getElementById('task-form-section').value;
+      const projInput = document.getElementById('task-form-project');
+      const project = projInput ? projInput.value.trim() : '';
       const responsible = document.getElementById('task-form-responsible').value.trim();
       const context = document.getElementById('task-form-context').value.trim();
 
@@ -834,7 +1230,7 @@
           const res = await fetch('/api/tasks', {
             method: 'POST',
             headers: getTaskAuthHeaders(),
-            body: JSON.stringify({ id, title, section, responsible, context })
+            body: JSON.stringify({ id, title, project, section, responsible, context })
           });
           if (!res.ok) {
             const err = await res.json();
@@ -845,7 +1241,7 @@
           const res = await fetch('/api/tasks', {
             method: 'PUT',
             headers: getTaskAuthHeaders(),
-            body: JSON.stringify({ id: originalId, title, section, responsible, context })
+            body: JSON.stringify({ id: originalId, title, project, section, responsible, context })
           });
           if (!res.ok) {
             const err = await res.json();
@@ -913,13 +1309,18 @@
     function renderColumnList(colKey, items, renderFn, emptyMsg, isSearching = false) {
       const container = document.getElementById('col-' + colKey);
       if (!container) return;
+      const sectionKey = colKey === 'in-progress' ? 'in_progress' : colKey;
+      const addCardBtn = !isSearching
+        ? `<button type="button" onclick="openNewTaskModal('${sectionKey}')" class="w-full mt-2 py-1.5 px-2.5 rounded-xl border border-dashed border-slate-300/80 dark:border-slate-700/80 hover:border-[#ff914d]/70 hover:bg-[#ff914d]/10 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-[#ff914d] transition flex items-center gap-1.5 cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar um cartão</button>`
+        : '';
+      const coverHTML = (colKey === 'backlog' && !isSearching) ? getProjectCoverCardHTML() : '';
       if (!items || items.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 italic p-3 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl my-2">${emptyMsg}</p>`;
+        container.innerHTML = coverHTML + `<p class="text-xs text-slate-400 italic p-3 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl my-2">${emptyMsg}</p>` + addCardBtn;
         return;
       }
       const limit = isSearching ? Infinity : (taskLimitState[colKey] || 4);
       const visible = items.slice(0, limit);
-      let html = visible.map(item => renderFn(item, colKey)).join('');
+      let html = coverHTML + visible.map(item => renderFn(item, colKey)).join('');
       if (!isSearching && items.length > 4) {
         if (limit <= 4) {
           const diff = items.length - 4;
@@ -936,16 +1337,16 @@
           `;
         }
       }
-      container.innerHTML = html;
+      container.innerHTML = html + addCardBtn;
     }
 
     function renderAllColumns(isSearching = false) {
-      renderColumnList('backlog', lastTasksData.backlog, (t) => renderTaskCard(t, 'blue', 'backlog'), 'Backlog priorizado limpo.', isSearching);
-      renderColumnList('todo', lastTasksData.todo, (t) => renderTaskCard(t, 'cyan', 'todo'), 'Nenhuma tarefa a fazer.', isSearching);
-      renderColumnList('in-progress', lastTasksData.in_progress, (t) => renderTaskCard(t, 'amber', 'in_progress'), 'Nenhuma tarefa em andamento.', isSearching);
-      renderColumnList('homologacao', lastTasksData.homologacao, (t) => renderTaskCard(t, 'purple', 'homologacao'), 'Nenhuma tarefa em homologação.', isSearching);
-      renderColumnList('done', lastTasksData.done, (t) => renderDoneCard(t), 'Nenhuma tarefa concluída.', isSearching);
-      renderColumnList('archived', lastTasksData.archived, (t) => renderTaskCard(t, 'slate', 'archived'), 'Nenhuma ideia ou projeto descontinuado.', isSearching);
+      renderColumnList('backlog', filterTasksByActiveProject(lastTasksData.backlog), (t) => renderTaskCard(t, 'blue', 'backlog'), 'Backlog priorizado limpo.', isSearching);
+      renderColumnList('todo', filterTasksByActiveProject(lastTasksData.todo), (t) => renderTaskCard(t, 'cyan', 'todo'), 'Nenhuma tarefa a fazer.', isSearching);
+      renderColumnList('in-progress', filterTasksByActiveProject(lastTasksData.in_progress), (t) => renderTaskCard(t, 'amber', 'in_progress'), 'Nenhuma tarefa em andamento.', isSearching);
+      renderColumnList('homologacao', filterTasksByActiveProject(lastTasksData.homologacao), (t) => renderTaskCard(t, 'purple', 'homologacao'), 'Nenhuma tarefa em homologação.', isSearching);
+      renderColumnList('done', filterTasksByActiveProject(lastTasksData.done), (t) => renderDoneCard(t), 'Nenhuma tarefa concluída.', isSearching);
+      renderColumnList('archived', filterTasksByActiveProject(lastTasksData.archived), (t) => renderTaskCard(t, 'slate', 'archived'), 'Nenhuma ideia ou projeto descontinuado.', isSearching);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1033,6 +1434,8 @@
         const hcTasks = document.getElementById('home-card-tasks');
         if (hcTasks) hcTasks.innerText = total + ' Tarefas';
 
+        renderProjectTabs();
+        updateKanbanBadges();
         renderAllColumns();
         savedTasksSnapshot = JSON.parse(JSON.stringify(lastTasksData));
         pendingTaskMovesMap.clear();
@@ -1087,12 +1490,7 @@
         }
       });
 
-      const totalTasks = (lastTasksData.backlog?.length || 0) +
-                         (lastTasksData.todo?.length || 0) +
-                         (lastTasksData.in_progress?.length || 0) +
-                         (lastTasksData.homologacao?.length || 0) +
-                         (lastTasksData.done?.length || 0) +
-                         (lastTasksData.archived?.length || 0);
+      const totalTasks = filterTasksByActiveProject(getAllTasksFlat()).length;
 
       const statusEl = document.getElementById('kanban-filter-status');
       if (statusEl) {
@@ -1551,6 +1949,7 @@
           if (!currentDetailData.attachments) currentDetailData.attachments = [];
           currentDetailData.attachments.push(data.attachment);
           renderCardAttachments(currentDetailData.attachments);
+          fetchTasks();
         }
         showToast('Arquivo anexado com sucesso! 📎');
       } catch (err) {

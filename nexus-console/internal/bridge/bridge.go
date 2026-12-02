@@ -493,7 +493,16 @@ func (b *Bridge) GetEvolutionInstanceStatus() map[string]interface{} {
 		}
 		if err := json.NewDecoder(resp.Body).Decode(&payload); err == nil && len(payload.Data) > 0 {
 			_ = resp.Body.Close()
-			inst := payload.Data[0]
+
+			// Procura a instância conectada (prioriza instância pessoal do desenvolvedor)
+			var inst map[string]interface{} = payload.Data[0]
+			for _, item := range payload.Data {
+				if conn, ok := item["connected"].(bool); ok && conn {
+					inst = item
+					break
+				}
+			}
+
 			connected, _ := inst["connected"].(bool)
 			disconnectReason, _ := inst["disconnect_reason"].(string)
 			qrCode, _ := inst["qrcode"].(string)

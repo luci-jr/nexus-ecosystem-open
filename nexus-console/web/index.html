@@ -1371,6 +1371,23 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:inline" id="kanban-filter-status"></span>
+
+            <!-- Dropdown de Projetos (Hover + Click) -->
+            <div class="relative inline-block text-left" id="projects-dropdown-wrapper" onmouseenter="openProjectsMenu()" onmouseleave="scheduleCloseProjectsMenu()">
+              <button type="button" onclick="toggleProjectsMenu(event)" id="btn-projects-dropdown" class="btn-action text-xs cursor-pointer flex items-center gap-1.5 transition-all font-semibold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 hover:border-[#ff914d]" title="Alternar quadro por Projeto">
+                <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+                <span id="label-active-project">Projetos: Geral</span>
+                <i data-lucide="chevron-down" class="w-3 h-3"></i>
+              </button>
+              <div id="kanban-projects-menu" onmouseenter="cancelCloseProjectsMenu()" onmouseleave="scheduleCloseProjectsMenu()" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-2xl z-50 py-1.5 backdrop-blur-md">
+                <div class="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider border-b border-slate-100 dark:border-slate-800/80 mb-1 flex items-center justify-between">
+                  <span>Quadros por Projeto</span>
+                  <span class="font-mono text-[9px] text-[#ff914d]" id="projects-menu-count"></span>
+                </div>
+                <div id="kanban-projects-tabs" class="max-h-72 overflow-y-auto no-scrollbar space-y-0.5 px-1"></div>
+              </div>
+            </div>
+
             <button onclick="openNewTaskModal()" class="btn-action text-xs cursor-pointer flex items-center gap-1.5 border-[#ff914d]/40 text-[#ff914d] hover:bg-[#ff914d]/15 hover:border-[#ff914d] transition-all font-semibold" title="Criar nova tarefa no Kanban">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Nova Tarefa</span>
             </button>
@@ -1402,6 +1419,10 @@
                 </a>
               </div>
             </div>
+
+            <button onclick="syncKanbanToTrello()" id="btn-sync-trello" class="btn-action text-xs cursor-pointer flex items-center gap-1.5 border-sky-500/40 text-sky-600 dark:text-sky-400 hover:bg-sky-500/15 hover:border-sky-500 transition-all font-semibold" title="Sincronizar cards do projeto com o Trello">
+              <i data-lucide="trello" id="icon-sync-trello" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Trello</span>
+            </button>
 
             <button onclick="refreshTasks(true)" class="btn-action text-xs cursor-pointer" title="Atualizar tarefas Kanban">
               <i data-lucide="refresh-cw" id="icon-refresh-tasks" class="w-3.5 h-3.5"></i> Atualizar
@@ -2493,9 +2514,16 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Responsável (Squad / Agente)</label>
-          <input type="text" id="task-form-responsible" placeholder="Ex: @lucy, @backend, @frontend, @sysops" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#ff914d] font-mono" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Projeto</label>
+            <input type="text" id="task-form-project" list="kanban-project-suggestions" placeholder="Ex: MesaChef, Nexus Console" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#ff914d]" />
+            <datalist id="kanban-project-suggestions"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Responsável (Squad / Agente)</label>
+            <input type="text" id="task-form-responsible" placeholder="Ex: @lucy, @backend, @frontend, @sysops" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#ff914d] font-mono" />
+          </div>
         </div>
 
         <div>

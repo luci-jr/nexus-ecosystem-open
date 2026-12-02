@@ -18,6 +18,7 @@ import (
 	"github.com/luci-jr/nexus-console/internal/parser"
 	"github.com/luci-jr/nexus-console/internal/sync"
 	"github.com/luci-jr/nexus-console/internal/terminal"
+	"github.com/luci-jr/nexus-console/internal/trello"
 )
 
 var ConsoleVersion = "2.2.36"
@@ -543,6 +544,7 @@ func main() {
 		var payload struct {
 			ID          string `json:"id"`
 			Title       string `json:"title"`
+			Project     string `json:"project"`
 			Context     string `json:"context"`
 			Responsible string `json:"responsible"`
 			Section     string `json:"section"`
@@ -558,6 +560,7 @@ func main() {
 		item := parser.TaskItem{
 			ID:          payload.ID,
 			Title:       payload.Title,
+			Project:     payload.Project,
 			Context:     payload.Context,
 			Responsible: payload.Responsible,
 		}
@@ -632,6 +635,7 @@ func main() {
 		var payload struct {
 			ID          string `json:"id"`
 			Title       string `json:"title"`
+			Project     string `json:"project"`
 			Context     string `json:"context"`
 			Responsible string `json:"responsible"`
 			Section     string `json:"section"`
@@ -647,6 +651,7 @@ func main() {
 		item := parser.TaskItem{
 			ID:          payload.ID,
 			Title:       payload.Title,
+			Project:     payload.Project,
 			Context:     payload.Context,
 			Responsible: payload.Responsible,
 		}
@@ -679,6 +684,28 @@ func main() {
 		}
 		syncer.AutoSyncAsync("sync(tasks): excluída tarefa " + taskID)
 		jsonResponse(w, map[string]interface{}{"ok": true, "id": taskID}, http.StatusOK)
+	}))
+
+	// 🗂️ Integração Trello: Status e Sincronização de Projeto
+	mux.HandleFunc("GET /api/trello/status", authMiddleware(func(w http.ResponseWriter, r *http.Request) {
+		cfg := trello.LoadConfig(nexusDir)
+		jsonResponse(w, map[string]interface{}{
+			"configured": cfg.IsConfigured(),
+			"board_id":   cfg.BoardID,
+		}, http.StatusOK)
+	}))
+
+	mux.HandleFunc("POST /api/trello/sync", requireAuth(func(w http.ResponseWriter, r *http.Request) {
+		var payload struct {
+			Project string `json:"project"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		res, err := trello.SyncProjectToTrello(nexusDir, payload.Project)
+		if err != nil {
+			jsonResponse(w, map[string]string{"error": err.Error()}, http.StatusBadRequest)
+			return
+		}
+		jsonResponse(w, map[string]interface{}{"ok": true, "result": res}, http.StatusOK)
 	}))
 
 	// 📎 Servidor de Anexos do Kanban (Modo Detalhes do Card)

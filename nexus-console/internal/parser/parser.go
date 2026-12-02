@@ -22,10 +22,55 @@ var startTime = time.Now()
 type TaskItem struct {
 	ID          string `json:"id"`
 	Title       string `json:"title"`
+	Project     string `json:"project,omitempty"`
 	Completed   bool   `json:"completed"`
 	Context     string `json:"context,omitempty"`
 	Responsible string `json:"responsible,omitempty"`
+	CoverURL    string `json:"cover_url,omitempty"`
 	Raw         string `json:"raw"`
+}
+
+func findTaskCoverImage(nexusDir, taskID string) string {
+	attDir := filepath.Join(nexusDir, "tasks", "attachments", strings.TrimSpace(taskID))
+	entries, err := os.ReadDir(attDir)
+	if err != nil {
+		return ""
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		ext := strings.ToLower(filepath.Ext(entry.Name()))
+		if ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".webp" || ext == ".gif" {
+			return "/tasks/attachments/" + strings.TrimSpace(taskID) + "/" + entry.Name()
+		}
+	}
+	return ""
+}
+
+// InferProjectFromTask infere o nome do projeto a partir do ID ou título quando não há campo explícito.
+func InferProjectFromTask(id, title string) string {
+	upper := strings.ToUpper(id + " " + title)
+	switch {
+	case strings.Contains(upper, "MESA-CHEF") || strings.Contains(upper, "MESACHEF"):
+		return "MesaChef"
+	case strings.Contains(upper, "EGUA-MANO"):
+		return "Égua Mano! Gamer"
+	case strings.Contains(upper, "SAMAUMA"):
+		return "Samaúma Tech"
+	case strings.Contains(upper, "NEXUS-ERP"):
+		return "Nexus ERP"
+	case strings.Contains(upper, "NEXUS-CONSOLE"):
+		return "Nexus Console"
+	case strings.Contains(upper, "NEXUS-ZAP"):
+		return "Nexus Zap"
+	case strings.Contains(upper, "NEXUS-"):
+		return "Nexus Ecosystem"
+	case strings.Contains(upper, "OCI-"):
+		return "Infra & Cloud"
+	default:
+		return "Geral"
+	}
 }
 
 type TasksData struct {
@@ -126,9 +171,16 @@ func ParseTasks(nexusDir string) (TasksData, error) {
 	reTask := regexp.MustCompile(`^-\s*\[([ xX])\]\s*\*\*\[(.*?)\]\s*(.*?)\*\*`)
 	reContext := regexp.MustCompile(`^\s*-\s*\*\*Contexto:\*\*\s*(.*)`)
 	reResp := regexp.MustCompile(`^\s*-\s*\*\*Respons[aá]vel:\*\*\s*(.*)`)
+	reProject := regexp.MustCompile(`^\s*-\s*\*\*Projeto:\*\*\s*(.*)`)
 
 	saveTask := func() {
 		if currentTask != nil {
+			if strings.TrimSpace(currentTask.Project) == "" {
+				currentTask.Project = InferProjectFromTask(currentTask.ID, currentTask.Title)
+			}
+			if currentTask.CoverURL == "" {
+				currentTask.CoverURL = findTaskCoverImage(nexusDir, currentTask.ID)
+			}
 			switch currentSection {
 			case "backlog":
 				data.Backlog = append(data.Backlog, *currentTask)
@@ -194,6 +246,8 @@ func ParseTasks(nexusDir string) (TasksData, error) {
 		if currentTask != nil {
 			if match := reContext.FindStringSubmatch(line); len(match) > 1 {
 				currentTask.Context = match[1]
+			} else if match := reProject.FindStringSubmatch(line); len(match) > 1 {
+				currentTask.Project = strings.TrimSpace(match[1])
 			} else if match := reResp.FindStringSubmatch(line); len(match) > 1 {
 				currentTask.Responsible = match[1]
 			} else if strings.HasPrefix(trimmed, "- ") && currentTask.Context == "" {

@@ -4,7 +4,7 @@
 
 <img src="docs/assets/nexus_logo.png" alt="Nexus Logo" width="100" />
 
-# Nexus Ecosystem (Open Source Edition)
+# Nexus Open
 
 ### *A Versão Aberta da Plataforma de Engenharia, MCP Server e Squad de Especialistas em Go Nativo*
 
@@ -26,7 +26,7 @@
 | :--- | :--- |
 | [🎯 Para Quem É Esta Plataforma](#publico-alvo) | Perfil do desenvolvedor, solopreneur e autodidata |
 | [🌱 1. A Dor, a Origem & o Propósito](#origem) | Da transição solo à criação do squad de agentes |
-| [🧭 2. O Que É o Nexus Ecosystem Open Source](#o-que-e) | Visão geral da plataforma aberta em Go puro |
+| [🧭 2. O Que É o Nexus Open](#o-que-e) | Visão geral da plataforma aberta em Go puro |
 | [🏛️ 3. Arquitetura do Sistema](#arquitetura) | Diagrama conceitual do terminal, MCP e consoles |
 | [📂 4. Estrutura de Diretórios](#estrutura) | Árvore modular e componentes portáteis |
 | [👥 5. O Squad de Especialistas](#squad) | 10 personas especializadas com domínios estritos |
@@ -42,7 +42,7 @@
 <a id="publico-alvo"></a>
 ## 🎯 Para Quem É Esta Plataforma?
 
-O **Nexus Ecosystem (Open Source Edition)** foi forjado sob o princípio da **leveza e disciplina de engenharia em Go nativo**, atendendo especialmente:
+O **Nexus Open** foi forjado sob o princípio da **leveza e disciplina de engenharia em Go nativo**, atendendo especialmente:
 
 - 🚀 **Profissionais em Transição de Carreira & Autodidatas:** Desenvolvedores que encaram a solidão da bancada e sentem a falta de um dev sênior ou arquiteto experiente ao lado para revisar código, apontar causas-raiz e acelerar o aprendizado prático.
 - ☕ **Engenheiros de Software Solo & Solopreneurs:** Quem precisa gerenciar todas as pontas do produto sozinho — do backend concorrente e banco de dados até esteiras de testes, infraestrutura e segurança — sem sobrecarga de ferramentas pesadas.
@@ -82,21 +82,21 @@ A ferramenta evoluiu do **Gemini CLI** para o avançado **Google Antigravity CLI
 
 ### Do Ecossistema Pessoal Privado para o Mundo
 
-Dentro do seu ecossistema pessoal privado (**Nexus Ecosystem**), o autor construiu a **Lucy** (Tech Lead e Mentora Sênior) e um squad de copilotos com papéis estritamente delimitados sob regras de _Clean Architecture_, TDD estrito e _Spec-Driven Development_, além de reescrever todo o servidor MCP nativo e o console web em **Go 1.22+ puro (< 20 MB de RAM)**.
+Dentro do seu ecossistema pessoal privado (**Nexus**), o autor construiu a **Lucy** (Tech Lead e Mentora Sênior) e um squad de copilotos com papéis estritamente delimitados sob regras de _Clean Architecture_, TDD estrito e _Spec-Driven Development_, além de reescrever todo o servidor MCP nativo e o console web em **Go 1.22+ puro (< 20 MB de RAM)**.
 
 **Por que abrir esse projeto para a comunidade?**  
 Porque ninguém deveria ter que travar nos estudos ou desistir de construir software de nível corporativo por falta de um desenvolvedor sênior experiente por perto.
 
-Esta versão open source sob licença MIT (**Nexus Ecosystem Open Source Edition**) foi forjada com o propósito explícito de compartilhar essa mesma infraestrutura de agentes e servidor MCP com a comunidade técnica — para que qualquer estudante, profissional em transição ou desenvolvedor solo possa ter, no seu próprio terminal, um squad sênior acelerando sua evolução diária.
+Esta versão open source sob licença MIT (**Nexus Open**) foi forjada com o propósito explícito de compartilhar essa mesma infraestrutura de agentes e servidor MCP com a comunidade técnica — para que qualquer estudante, profissional em transição ou desenvolvedor solo possa ter, no seu próprio terminal, um squad sênior acelerando sua evolução diária.
 
 <p align="right"><a href="#readme-top">▲ Voltar ao topo</a></p>
 
 ---
 
 <a id="o-que-e"></a>
-## 🧭 2. O Que É o Nexus Ecosystem (Open Source Edition)?
+## 🧭 2. O Que É o Nexus Open?
 
-O **Nexus Ecosystem (Open Source Edition)** é a distribuição aberta e comunitária da plataforma de engenharia de software desenvolvida por **Lucivaldo Junior**. Ele foi projetado para desenvolvedores, tech leads e solopreneurs que utilizam Modelos de Linguagem (LLMs) como **Anthropic Claude Code**, **Google Antigravity CLI**, **Cursor IDE**, **VS Code** e **Gemini**.
+O **Nexus Open** é a distribuição aberta e comunitária da plataforma de engenharia de software desenvolvida por **Lucivaldo Junior**. Ele foi projetado para desenvolvedores, tech leads e solopreneurs que utilizam Modelos de Linguagem (LLMs) como **Anthropic Claude Code**, **Google Antigravity CLI**, **Cursor IDE**, **VS Code** e **Gemini**.
 
 Diferente de frameworks tradicionais que dependem de centenas de megabytes de dependências Python ou Node.js, o Nexus foi concebido sob o princípio da **homogeneidade e leveza em Go**:
 

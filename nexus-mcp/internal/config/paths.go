@@ -8,7 +8,7 @@ import (
 
 // Paths armazena todos os caminhos vitais do ecossistema Nexus no Linux
 type Paths struct {
-	NexusDir               string // Caminho base: ~/Documentos/GitHub/projetos/nexus-ecosystem
+	NexusDir               string // Caminho base: ~/Documentos/GitHub/projetos/nexus
 	NexusIADir             string // Camada de IA e Agentes: <NexusDir>/agentes
 	MemoriaPath            string // Master Ledger: <NexusIADir>/memoria_lucy.md
 	MemoriaOperacionalPath string // Resumo de sessão rápida (3KB): <NexusIADir>/memoria_operacional.md
@@ -52,7 +52,7 @@ func GetPaths() (*Paths, error) {
 	}
 
 	if nexus == "" {
-		nexus = filepath.Join(home, "Documentos", "GitHub", "projetos", "nexus-ecosystem")
+		nexus = filepath.Join(home, "Documentos", "GitHub", "projetos", "nexus")
 		if _, err := os.Stat(nexus); os.IsNotExist(err) {
 			altLegacy := filepath.Join(home, "Documentos", "GitHub", "projetos", "nexus")
 			if _, err := os.Stat(altLegacy); err == nil {

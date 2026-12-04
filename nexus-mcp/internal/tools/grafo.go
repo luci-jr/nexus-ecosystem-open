@@ -105,7 +105,7 @@ func construirGrafoNexus(paths *config.Paths) map[string]NoGrafo {
 		Caminho:   paths.BackupScript,
 		Descricao: "Script oficial de sincronização incremental para o Google Drive e Git auto-sync.",
 		DependeDe: []string{
-			"rclone (Google Drive remoto GD-Lucivaldo:nexus-ecosystem)",
+			"rclone (Google Drive remoto GD-Lucivaldo:nexus)",
 			"git (Repositório local e GitHub origin/main)",
 			"Variáveis de Ambiente: NEXUS_CONFIRM_DELETE e NEXUS_AUTO_COMMIT",
 		},

@@ -69,8 +69,8 @@ Para que o Traefik emita o certificado SSL gratuito (HTTPS), você precisa de um
 
 ### Passo 1: Clonar o Repositório
 ```bash
-git clone https://github.com/luci-jr/nexus-ecosystem-open.git
-cd nexus-ecosystem-open
+git clone https://github.com/luci-jr/nexus-open.git
+cd nexus-open
 ```
 
 ### Passo 2: Configurar o Arquivo de Ambiente
@@ -135,7 +135,7 @@ Abra o navegador e acerte o endereço:
 Quando novas versões do Nexus forem lançadas, atualizar é imediato:
 
 ```bash
-cd ~/nexus-ecosystem-open
+cd ~/nexus-open
 git pull origin main
 cd deploy
 docker compose build --no-cache nexus-console

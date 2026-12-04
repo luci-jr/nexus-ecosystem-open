@@ -41,7 +41,7 @@ func resolveToken(tokenFlag string) string {
 	// Tenta ler .console_pass do repositório local
 	home, _ := os.UserHomeDir()
 	candidatePaths := []string{
-		filepath.Join(home, "Documentos/GitHub/projetos/nexus-ecosystem/.console_pass"),
+		filepath.Join(home, "Documentos/GitHub/projetos/nexus/.console_pass"),
 		filepath.Join(home, ".console_pass"),
 	}
 	for _, p := range candidatePaths {

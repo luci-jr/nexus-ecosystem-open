@@ -29,8 +29,8 @@ make --version
 Abra o terminal na pasta onde você guarda seus projetos e clone o repositório:
 
 ```bash
-git clone https://github.com/luci-jr/nexus-ecosystem-open.git
-cd nexus-ecosystem-open
+git clone https://github.com/luci-jr/nexus-open.git
+cd nexus-open
 ```
 
 ---
@@ -75,7 +75,7 @@ Ou diretamente pelo binário:
 Você verá a inicialização imediata:
 ```text
 🌌 [NEXUS CONSOLE] Inicializando servidor web em Go...
-📂 [NEXUS DIR] Diretório de governança: /seu/caminho/nexus-ecosystem-open
+📂 [NEXUS DIR] Diretório de governança: /seu/caminho/nexus-open
 🚀 [NEXUS CONSOLE] Ouvindo em http://0.0.0.0:8090
 ```
 

@@ -194,7 +194,7 @@ func carregarRegrasDeRoteamento(paths *config.Paths) []perfilRegra {
 	candidatos = append(candidatos,
 		"agentes/perfis_roteamento.json",
 		"../agentes/perfis_roteamento.json",
-		filepath.Join(os.Getenv("HOME"), "Documentos/GitHub/projetos/nexus-ecosystem/agentes/perfis_roteamento.json"),
+		filepath.Join(os.Getenv("HOME"), "Documentos/GitHub/projetos/nexus/agentes/perfis_roteamento.json"),
 		filepath.Join(os.Getenv("HOME"), "Documentos/GitHub/projetos/nexus/agentes/perfis_roteamento.json"),
 	)
 

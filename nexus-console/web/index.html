@@ -1433,7 +1433,7 @@
         <!-- Grid Responsivo de 6 Fases do Fluxo de Engenharia: Backlog -> A Fazer -> Andamento -> Homologação -> Concluído -> Arquivado -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-3.5">
           <!-- 1. Backlog -->
-          <div class="space-y-3" id="col-wrapper-backlog">
+          <div class="space-y-3 min-w-0" id="col-wrapper-backlog">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20">
               <span class="text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-blue-500"></span> 📌 Backlog
@@ -1449,7 +1449,7 @@
           </div>
 
           <!-- 2. A Fazer (To Do) -->
-          <div class="space-y-3" id="col-wrapper-todo">
+          <div class="space-y-3 min-w-0" id="col-wrapper-todo">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
               <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-cyan-500"></span> 📋 A Fazer
@@ -1465,7 +1465,7 @@
           </div>
 
           <!-- 3. Em Andamento (Sprint Atual) -->
-          <div class="space-y-3" id="col-wrapper-in-progress">
+          <div class="space-y-3 min-w-0" id="col-wrapper-in-progress">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
               <span class="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span> 🚀 Em Andamento
@@ -1481,7 +1481,7 @@
           </div>
 
           <!-- 4. Em Homologação -->
-          <div class="space-y-3" id="col-wrapper-homologacao">
+          <div class="space-y-3 min-w-0" id="col-wrapper-homologacao">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
               <span class="text-xs font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-purple-500"></span> 🔬 Homologação
@@ -1497,7 +1497,7 @@
           </div>
 
           <!-- 5. Concluídas -->
-          <div class="space-y-3" id="col-wrapper-done">
+          <div class="space-y-3 min-w-0" id="col-wrapper-done">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
               <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ✅ Concluídas
@@ -1513,7 +1513,7 @@
           </div>
 
           <!-- 6. Arquivado & Descontinuado -->
-          <div class="space-y-3" id="col-wrapper-archived">
+          <div class="space-y-3 min-w-0" id="col-wrapper-archived">
             <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-500/20">
               <span class="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1.5" title="Ideias ou projetos descontinuados ou desistidos">
                 <span class="w-2 h-2 rounded-full bg-slate-500"></span> 🗄️ Descontinuado
@@ -2471,8 +2471,8 @@
 
   <!-- Modal: Criar / Editar Tarefa Kanban (Quadro Dinâmico) -->
   <div id="modal-task-form" onclick="if(event.target === this) closeTaskModal()" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-lg w-full rounded-2xl flex flex-col overflow-hidden border border-slate-300 dark:border-slate-700/80 shadow-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+    <div class="glass-card max-w-lg w-full rounded-2xl flex flex-col border border-slate-300 dark:border-slate-700/80 shadow-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+      <div class="flex items-center justify-between px-6 py-4 rounded-t-2xl border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
         <div class="flex items-center gap-2.5">
           <div id="task-modal-icon-box" class="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-500/15 text-amber-500 border border-amber-500/30">
             <i data-lucide="kanban" class="w-4 h-4"></i>
@@ -2520,9 +2520,15 @@
             <input type="text" id="task-form-project" list="kanban-project-suggestions" placeholder="Ex: MesaChef, Nexus Console" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#ff914d]" />
             <datalist id="kanban-project-suggestions"></datalist>
           </div>
-          <div>
+          <div class="relative" id="task-responsible-wrapper">
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Responsável (Squad / Agente)</label>
-            <input type="text" id="task-form-responsible" placeholder="Ex: @lucy, @backend, @frontend, @sysops" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#ff914d] font-mono" />
+            <div class="relative">
+              <input type="text" id="task-form-responsible" autocomplete="off" placeholder="Ex: @lucy, @backend, @frontend, @sysops" class="w-full pl-3.5 pr-8 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#ff914d] font-mono" />
+              <button type="button" id="btn-toggle-responsible-dropdown" title="Listar agentes do Squad" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-[#ff914d] transition cursor-pointer">
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="task-responsible-dropdown" class="hidden absolute z-50 left-0 right-0 mt-1 max-h-56 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-2xl py-1 divide-y divide-slate-100 dark:divide-slate-800/70"></div>
           </div>
         </div>
 
@@ -2720,8 +2726,8 @@
 
   <!-- Modal: Registrar / Editar Projeto Web & Print -->
   <div id="modal-site-form" onclick="if(event.target === this) closeSiteModal()" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-lg w-full rounded-2xl flex flex-col overflow-hidden border border-slate-300 dark:border-slate-700/80 shadow-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+    <div class="glass-card max-w-lg w-full rounded-2xl flex flex-col border border-slate-300 dark:border-slate-700/80 shadow-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+      <div class="flex items-center justify-between px-6 py-4 rounded-t-2xl border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-violet-500/15 text-violet-500 border border-violet-500/30">
             <i data-lucide="globe" class="w-4 h-4"></i>
@@ -3029,7 +3035,7 @@
   <script src="js/modules/sites.js?v=2.2.34"></script>
   <script src="js/modules/vault.js?v=2.2.34"></script>
   <script src="js/modules/terminal.js?v=2.2.34"></script>
-  <script src="js/modules/data.js?v=2.2.34"></script>
+  <script src="js/modules/data.js?v=2.2.36"></script>
   <script src="js/modules/neural_engine.js?v=2.2.34"></script>
   <script src="js/modules/app.js?v=2.2.34"></script>
 </body>

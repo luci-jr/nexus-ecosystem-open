@@ -681,8 +681,12 @@
         backend: { init: 'BK', bg: 'bg-sky-600 text-white' },
         frontend: { init: 'FE', bg: 'bg-purple-600 text-white' },
         sysops: { init: 'SO', bg: 'bg-emerald-600 text-white' },
+        frellas: { init: 'FR', bg: 'bg-indigo-600 text-white' },
         qa: { init: 'QA', bg: 'bg-pink-600 text-white' },
         secops: { init: 'SC', bg: 'bg-rose-600 text-white' },
+        suporte: { init: 'SP', bg: 'bg-teal-600 text-white' },
+        bi: { init: 'BI', bg: 'bg-cyan-600 text-white' },
+        finops: { init: 'FN', bg: 'bg-lime-600 text-white' },
       };
       const cfg = map[r] || { init: r.slice(0, 2).toUpperCase(), bg: 'bg-slate-600 text-white' };
       return `<span class="w-5 h-5 rounded-full ${cfg.bg} text-[9px] font-bold flex items-center justify-center shrink-0 shadow-xs" title="${resp}">${cfg.init}</span>`;
@@ -839,7 +843,7 @@
         ? `<div class="w-full h-24 rounded-lg overflow-hidden border border-slate-200/60 dark:border-slate-800/80 bg-slate-950 cursor-pointer" onclick="openTaskDetailModal('${safeId}')"><img src="${t.cover_url}" alt="${safeTitle}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" /></div>`
         : '';
       return `
-        <div class="glass-card p-3 rounded-xl space-y-2 transition hover:border-[#ff914d]/70 dark:hover:border-[#ff914d]/70 kanban-task-card cursor-grab active:cursor-grabbing group relative select-none"
+        <div class="glass-card p-3 rounded-xl space-y-2 transition hover:border-[#ff914d]/70 dark:hover:border-[#ff914d]/70 kanban-task-card cursor-grab active:cursor-grabbing group relative select-none min-w-0 overflow-hidden"
              draggable="true"
              data-task-id="${safeId}"
              data-column="${colKey}"
@@ -861,11 +865,10 @@
               </button>
             </div>
           </div>
-          <div class="flex items-start gap-2 cursor-pointer" onclick="openTaskDetailModal('${safeId}')">
-            <input type="checkbox" onchange="toggleTaskStatus('${safeId}', this)" ${t.completed ? 'checked' : ''} class="mt-0.5 w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-500 shrink-0" title="Alternar conclusão da tarefa" onclick="event.stopPropagation()" />
-            <p class="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-[#ff914d] transition">${t.title}</p>
+          <div class="flex items-start cursor-pointer min-w-0" onclick="openTaskDetailModal('${safeId}')">
+            <p class="flex-1 min-w-0 text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug break-words [overflow-wrap:anywhere] group-hover:text-[#ff914d] transition">${t.title}</p>
           </div>
-          ${t.context ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 cursor-pointer hover:text-slate-300 transition" onclick="openTaskDetailModal('${safeId}')">${t.context}</p>` : ''}
+          ${t.context ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 break-words [overflow-wrap:anywhere] cursor-pointer hover:text-slate-300 transition" onclick="openTaskDetailModal('${safeId}')">${t.context}</p>` : ''}
           <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-800/80">
             <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate" title="${safeId}">${safeId}</span>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -889,7 +892,7 @@
         ? `<button type="button" onclick="event.stopPropagation(); openTaskDetailModal('${safeId}')" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 hover:bg-emerald-500/15 text-[10px] font-mono text-slate-500 hover:text-emerald-400 transition cursor-pointer flex items-center gap-1" title="Anexar print de comprovação"><i data-lucide="image-plus" class="w-3 h-3"></i> Print</button>`
         : '';
       return `
-        <div class="glass-card p-2.5 rounded-xl space-y-1.5 hover:border-emerald-500/40 transition kanban-task-card cursor-grab active:cursor-grabbing group relative select-none"
+        <div class="glass-card p-2.5 rounded-xl space-y-1.5 hover:border-emerald-500/40 transition kanban-task-card cursor-grab active:cursor-grabbing group relative select-none min-w-0 overflow-hidden"
              draggable="true"
              data-task-id="${safeId}"
              data-column="done"
@@ -911,9 +914,8 @@
               </button>
             </div>
           </div>
-          <div class="flex items-start gap-2 cursor-pointer" onclick="openTaskDetailModal('${safeId}')">
-            <input type="checkbox" onchange="toggleTaskStatus('${safeId}', this)" ${t.completed ? 'checked' : ''} class="mt-0.5 w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-500 shrink-0" title="Reabrir tarefa no backlog" onclick="event.stopPropagation()" />
-            <p class="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2 group-hover:text-emerald-400 transition">${t.title}</p>
+          <div class="flex items-start cursor-pointer min-w-0" onclick="openTaskDetailModal('${safeId}')">
+            <p class="flex-1 min-w-0 text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug line-clamp-2 break-words [overflow-wrap:anywhere] group-hover:text-emerald-400 transition">${t.title}</p>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-800/70">
             <span class="text-[10px] font-mono text-emerald-600/80 dark:text-emerald-400/80 truncate">${safeId}</span>
@@ -1205,6 +1207,7 @@
     window.openEditTaskModal = openEditTaskModal;
 
     function closeTaskModal() {
+      closeResponsibleDropdown();
       const modal = document.getElementById('modal-task-form');
       if (modal) modal.classList.add('hidden');
     }
@@ -1310,9 +1313,7 @@
       const container = document.getElementById('col-' + colKey);
       if (!container) return;
       const sectionKey = colKey === 'in-progress' ? 'in_progress' : colKey;
-      const addCardBtn = !isSearching
-        ? `<button type="button" onclick="openNewTaskModal('${sectionKey}')" class="w-full mt-2 py-1.5 px-2.5 rounded-xl border border-dashed border-slate-300/80 dark:border-slate-700/80 hover:border-[#ff914d]/70 hover:bg-[#ff914d]/10 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-[#ff914d] transition flex items-center gap-1.5 cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar um cartão</button>`
-        : '';
+      const addCardBtn = '';
       const coverHTML = (colKey === 'backlog' && !isSearching) ? getProjectCoverCardHTML() : '';
       if (!items || items.length === 0) {
         container.innerHTML = coverHTML + `<p class="text-xs text-slate-400 italic p-3 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl my-2">${emptyMsg}</p>` + addCardBtn;
@@ -2145,6 +2146,191 @@
           menu.classList.add('hidden');
         }
       }
+      const respWrapper = document.getElementById('task-responsible-wrapper');
+      if (respWrapper && !respWrapper.contains(e.target)) {
+        closeResponsibleDropdown();
+      }
     });
+
+    // ==========================================
+    // SELETOR DE AGENTES DO SQUAD (RESPONSÁVEL)
+    // ==========================================
+    let responsibleActiveIndex = -1;
+    let responsibleSelectorInitialized = false;
+    let suppressNextResponsibleFocus = false;
+
+    function getAvailableSquadAgents() {
+      if (typeof agentProfiles === 'object' && agentProfiles !== null) {
+        return Object.entries(agentProfiles).map(([key, profile]) => ({
+          key,
+          handle: `@${key}`,
+          icon: profile.icon || '🤖',
+          title: profile.title || key,
+          role: profile.role || '',
+          stack: Array.isArray(profile.stack) ? profile.stack : []
+        }));
+      }
+      return [
+        { key: 'lucy', handle: '@lucy', icon: '🌌', title: 'Lucy (Orquestradora Central)', role: 'Tech Lead Sênior & P.O.', stack: [] },
+        { key: 'backend', handle: '@backend', icon: '☕', title: 'Backend Sênior', role: 'Java 21, Spring Boot 3, Go 1.22+', stack: [] },
+        { key: 'frontend', handle: '@frontend', icon: '🅰️', title: 'Frontend Sênior', role: 'Angular 21, Signals, TypeScript', stack: [] },
+        { key: 'sysops', handle: '@sysops', icon: '🐧', title: 'SysOps & SRE', role: 'Linux, Docker Swarm, Traefik, AWS', stack: [] },
+        { key: 'frellas', handle: '@frellas', icon: '💼', title: 'Frellas', role: 'Propostas Comerciais & Carreira', stack: [] },
+        { key: 'qa', handle: '@qa', icon: '🧪', title: 'QA Sênior', role: 'Playwright, Cypress, Testcontainers', stack: [] },
+        { key: 'secops', handle: '@secops', icon: '🛡️', title: 'SecOps', role: 'DevSecOps, SCA/SAST, Hardening', stack: [] },
+        { key: 'suporte', handle: '@suporte', icon: '🎫', title: 'Suporte N2/N3', role: 'Sustentação, ERPs & SQL', stack: [] },
+        { key: 'bi', handle: '@bi', icon: '📊', title: 'BI & Dados', role: 'PostgreSQL, MySQL & Relatórios', stack: [] },
+        { key: 'finops', handle: '@finops', icon: '💰', title: 'FinOps', role: 'Gestão de Custos Multi-Cloud & TCO', stack: [] }
+      ];
+    }
+
+    function renderResponsibleDropdown(filterQuery = '') {
+      const dropdown = document.getElementById('task-responsible-dropdown');
+      const input = document.getElementById('task-form-responsible');
+      if (!dropdown || !input) return;
+
+      const currentVal = input.value.trim().toLowerCase();
+      const q = filterQuery.trim().toLowerCase();
+      const agents = getAvailableSquadAgents();
+      const filtered = q
+        ? agents.filter(a =>
+            a.handle.toLowerCase().includes(q) ||
+            a.title.toLowerCase().includes(q) ||
+            a.role.toLowerCase().includes(q) ||
+            a.stack.some(s => s.toLowerCase().includes(q))
+          )
+        : agents;
+
+      if (filtered.length === 0) {
+        dropdown.innerHTML = `<div class="px-3 py-2 text-[11px] text-slate-400 dark:text-slate-500">Nenhum agente encontrado. Pressione Enter para usar "${input.value.trim().replace(/</g, '&lt;')}".</div>`;
+        responsibleActiveIndex = -1;
+        return;
+      }
+
+      if (responsibleActiveIndex >= filtered.length) responsibleActiveIndex = filtered.length - 1;
+
+      dropdown.innerHTML = filtered.map((a, idx) => {
+        const isCurrent = currentVal === a.handle.toLowerCase();
+        const isHighlighted = idx === responsibleActiveIndex;
+        const activeClasses = isHighlighted
+          ? 'bg-[#ff914d]/15 text-slate-900 dark:text-white'
+          : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200';
+        const badgeCurrent = isCurrent
+          ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Atual</span>'
+          : '';
+        return `
+          <button type="button" data-agent-handle="${a.handle}" onclick="selectResponsibleAgent('${a.handle}')"
+            class="w-full text-left px-3 py-2 flex items-center justify-between gap-2 transition cursor-pointer ${activeClasses}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-sm shrink-0">${a.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-mono font-bold text-[#ff914d]">${a.handle}</span>
+                  <span class="text-[11px] font-semibold truncate">${a.title}</span>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${a.role}</p>
+              </div>
+            </div>
+            ${badgeCurrent}
+          </button>`;
+      }).join('');
+    }
+
+    function openResponsibleDropdown(showAll = true) {
+      const dropdown = document.getElementById('task-responsible-dropdown');
+      const input = document.getElementById('task-form-responsible');
+      if (!dropdown || !input) return;
+      responsibleActiveIndex = -1;
+      if (showAll) input.dataset.typing = '0';
+      renderResponsibleDropdown(showAll ? '' : input.value);
+      dropdown.classList.remove('hidden');
+    }
+
+    function closeResponsibleDropdown() {
+      const dropdown = document.getElementById('task-responsible-dropdown');
+      const input = document.getElementById('task-form-responsible');
+      if (dropdown) dropdown.classList.add('hidden');
+      if (input) input.dataset.typing = '0';
+      responsibleActiveIndex = -1;
+    }
+
+    function selectResponsibleAgent(handle) {
+      const input = document.getElementById('task-form-responsible');
+      closeResponsibleDropdown();
+      if (input) {
+        input.value = handle;
+        input.dataset.typing = '0';
+        suppressNextResponsibleFocus = true;
+        input.focus();
+      }
+    }
+    window.selectResponsibleAgent = selectResponsibleAgent;
+
+    function initResponsibleSelector() {
+      if (responsibleSelectorInitialized) return;
+      const input = document.getElementById('task-form-responsible');
+      const toggleBtn = document.getElementById('btn-toggle-responsible-dropdown');
+      const dropdown = document.getElementById('task-responsible-dropdown');
+      if (!input || !dropdown) return;
+
+      responsibleSelectorInitialized = true;
+
+      input.addEventListener('focus', () => {
+        if (suppressNextResponsibleFocus) {
+          suppressNextResponsibleFocus = false;
+          return;
+        }
+        openResponsibleDropdown(true);
+      });
+      input.addEventListener('click', () => openResponsibleDropdown(true));
+      input.addEventListener('input', () => {
+        responsibleActiveIndex = -1;
+        input.dataset.typing = '1';
+        renderResponsibleDropdown(input.value);
+        dropdown.classList.remove('hidden');
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (dropdown.classList.contains('hidden')) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            openResponsibleDropdown(true);
+          }
+          return;
+        }
+        const items = dropdown.querySelectorAll('button[data-agent-handle]');
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (items.length > 0) {
+            responsibleActiveIndex = e.key === 'ArrowDown'
+              ? (responsibleActiveIndex + 1) % items.length
+              : (responsibleActiveIndex - 1 + items.length) % items.length;
+            renderResponsibleDropdown(input.dataset.typing === '1' ? input.value : '');
+            const activeItem = dropdown.querySelectorAll('button[data-agent-handle]')[responsibleActiveIndex];
+            if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+          }
+        } else if (e.key === 'Enter' && responsibleActiveIndex >= 0 && items[responsibleActiveIndex]) {
+          e.preventDefault();
+          selectResponsibleAgent(items[responsibleActiveIndex].getAttribute('data-agent-handle'));
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeResponsibleDropdown();
+        }
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (dropdown.classList.contains('hidden')) {
+            openResponsibleDropdown(true);
+            input.focus();
+          } else {
+            closeResponsibleDropdown();
+          }
+        });
+      }
+    }
+
+    initResponsibleSelector();
 
 

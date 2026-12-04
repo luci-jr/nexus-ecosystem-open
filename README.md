@@ -9,12 +9,12 @@
 ### *A Versão Aberta da Plataforma de Engenharia, MCP Server e Squad de Especialistas em Go Nativo*
 
 [![Linux Ubuntu](https://img.shields.io/badge/OS-Linux%20Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/)
-[![macOS & Windows](https://img.shields.io/badge/OS-macOS%20%7C%20Windows%20WSL2-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/luci-jr/nexus-ecosystem-open)
+[![macOS & Windows](https://img.shields.io/badge/OS-macOS%20%7C%20Windows%20WSL2-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/luci-jr/nexus-open)
 [![Go Version](https://img.shields.io/badge/Go-1.22%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev/)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 [![MCP Spec](https://img.shields.io/badge/Protocol-MCP%20v3.1-8A2BE2?style=for-the-badge)](https://modelcontextprotocol.io/)
-[![Memory](https://img.shields.io/badge/RAM-%3C%2020MB-success?style=for-the-badge)](https://github.com/luci-jr/nexus-ecosystem-open)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg?style=for-the-badge)](https://github.com/luci-jr/nexus-ecosystem-open/pulls)
+[![Memory](https://img.shields.io/badge/RAM-%3C%2020MB-success?style=for-the-badge)](https://github.com/luci-jr/nexus-open)
+[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg?style=for-the-badge)](https://github.com/luci-jr/nexus-open/pulls)
 
 </div>
 
@@ -156,7 +156,7 @@ Diferente de frameworks tradicionais que dependem de centenas de megabytes de de
 A árvore abaixo reflete a organização modular do repositório:
 
 ```text
-nexus-ecosystem-open/
+nexus-open/
 ├── 👥 agents/                       # Catálogo de Personas do Squad Especialista
 │   ├── lucy.md                    # Lucy: Tech Lead Sênior, Mentora Socrática & Arquiteta
 │   ├── backend.md                 # Go 1.22+, Java 21, Spring Boot 3, Redis & PostgreSQL
@@ -298,8 +298,8 @@ Acesse o **Nexus Web Console** no smartphone quando estiver na rua ou viajando:
 
 ```bash
 # 1. Clonar o repositório:
-git clone https://github.com/luci-jr/nexus-ecosystem-open.git
-cd nexus-ecosystem-open
+git clone https://github.com/luci-jr/nexus-open.git
+cd nexus-open
 
 # Opção A — Executar Localmente (Nativo em Go, < 20MB de RAM, sem Docker):
 make build && make run-console

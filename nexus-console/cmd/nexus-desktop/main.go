@@ -106,7 +106,7 @@ func main() {
 	title := C.CString("Nexus Web Console — Governança & Squad")
 	defer C.free(unsafe.Pointer(title))
 
-	icon := C.CString("/home/lucivaldo-junior/Documentos/GitHub/projetos/nexus-ecosystem/agentes/assets/nexus_arcade.png")
+	icon := C.CString("/home/lucivaldo-junior/Documentos/GitHub/projetos/nexus/agentes/assets/nexus_arcade.png")
 	defer C.free(unsafe.Pointer(icon))
 
 	C.launch_nexus_window(title, url, icon, 1360, 840)
